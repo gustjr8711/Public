@@ -1,0 +1,2515 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎄 크리스마스 연말파티 쿠지 🎁</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans KR & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Outfit:wght@700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans KR', 'sans-serif'],
+                        display: ['Outfit', 'Noto Sans KR', 'sans-serif'],
+                    },
+                    colors: {
+                        midnight: '#0a0f1d',
+                        forest: '#0d211d',
+                        gold: '#ffd700',
+                        kujiOrange: '#ff6b2b',
+                        kujiRed: '#d92638',
+                    },
+                    animation: {
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'pop-in': 'popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                    },
+                    keyframes: {
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 12px rgba(255, 215, 0, 0.7), 0 0 24px rgba(255, 107, 43, 0.4)' },
+                            '50%': { boxShadow: '0 0 22px rgba(255, 215, 0, 1), 0 0 38px rgba(255, 215, 0, 0.7)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-4px)' },
+                        },
+                        popIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.8)' },
+                            '100%': { opacity: '1', transform: 'scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at 50% -10%, #2d4f38 0%, #162e23 32%, #241016 68%, #0e0709 100%);
+            background-attachment: fixed;
+            color: #ffffff;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 상단 크리스마스 알전구 가랜드 */
+        .christmas-lights {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 28px;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            pointer-events: none;
+            z-index: 40;
+            border-top: 2px solid #1f3a29;
+        }
+        .christmas-lights span {
+            width: 10px;
+            height: 14px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            margin-top: 1px;
+            animation: twinkleLight 1.8s infinite ease-in-out;
+        }
+        .christmas-lights span:nth-child(4n+1) {
+            background: #ff4d4f;
+            box-shadow: 0 0 12px 3px rgba(255, 77, 79, 0.85);
+            animation-delay: 0s;
+        }
+        .christmas-lights span:nth-child(4n+2) {
+            background: #ffd700;
+            box-shadow: 0 0 12px 3px rgba(255, 215, 0, 0.85);
+            animation-delay: 0.45s;
+        }
+        .christmas-lights span:nth-child(4n+3) {
+            background: #34d399;
+            box-shadow: 0 0 12px 3px rgba(52, 211, 153, 0.85);
+            animation-delay: 0.9s;
+        }
+        .christmas-lights span:nth-child(4n+4) {
+            background: #fff3b0;
+            box-shadow: 0 0 12px 3px rgba(255, 243, 176, 0.85);
+            animation-delay: 1.35s;
+        }
+        @keyframes twinkleLight {
+            0%, 100% { opacity: 0.45; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.15); }
+        }
+
+        /* 눈 내리는 캔버스 */
+        #snowCanvas, #confettiCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        #snowCanvas { z-index: 1; }
+        #confettiCanvas { z-index: 100; }
+
+        /* 키오스크 네온 상태 바 (크리스마스 버건디 & 골드) */
+        .neon-box {
+            background: linear-gradient(135deg, rgba(127, 29, 29, 0.58), rgba(20, 83, 45, 0.58));
+            border: 1.5px solid rgba(253, 224, 71, 0.6);
+            box-shadow: 0 0 20px rgba(234, 179, 8, 0.25), inset 0 0 16px rgba(220, 38, 38, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        /* 미개봉 티켓 스타일 (크리스마스 레드-골드 선물 티켓) */
+        .kuji-ticket {
+            position: relative;
+            background: linear-gradient(145deg, #d62828 0%, #9b111e 65%, #780000 100%);
+            border: 1.5px solid rgba(255, 215, 0, 0.72);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.48), inset 0 1px 2px rgba(255, 243, 176, 0.45);
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, filter 0.18s ease;
+            overflow: hidden;
+            user-select: none;
+        }
+        .kuji-ticket:nth-child(even) {
+            background: linear-gradient(145deg, #1b6b45 0%, #114b30 65%, #0b3320 100%);
+        }
+
+        /* 티켓 양쪽 절취선 홈 */
+        .kuji-ticket::before, .kuji-ticket::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 8px;
+            height: 8px;
+            background: #141c17;
+            border-radius: 50%;
+            transform: translateY(-50%);
+            z-index: 2;
+        }
+        .kuji-ticket::before { left: -4px; }
+        .kuji-ticket::after { right: -4px; }
+
+        .kuji-ticket:hover {
+            transform: translateY(-3px) scale(1.03);
+            filter: brightness(1.08);
+            box-shadow: 0 8px 16px rgba(255, 107, 43, 0.35), 0 0 10px rgba(255, 215, 0, 0.4);
+        }
+
+        .kuji-ticket:active {
+            transform: scale(0.95);
+        }
+
+        /* 선택된 티켓 하이라이트 */
+        .kuji-ticket.selected {
+            background: linear-gradient(145deg, #ffe066 0%, #ff9f1c 100%);
+            border: 2.5px solid #ffffff;
+            transform: translateY(-4px) scale(1.07);
+            z-index: 20;
+            animation: pulseGlow 1.5s infinite;
+        }
+
+        /* 이미 뽑힌 티켓 (키오스크 어두운 반투명 슬롯) */
+        .kuji-opened {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1.5px solid rgba(255, 255, 255, 0.15);
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(2px);
+            color: rgba(255, 255, 255, 0.75);
+            cursor: default;
+        }
+
+        /* 팩 가운데 세로 울퉁불퉁 절취선 찢기 연출 */
+        .tear-pack {
+            touch-action: none;
+            user-select: none;
+        }
+        .tear-half-left, .tear-half-right {
+            position: absolute;
+            inset: 0;
+            transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+            will-change: transform, opacity;
+            pointer-events: none;
+        }
+        /* 울퉁불퉁한 세로 찢김 단면 (좌측 절반) */
+        .tear-half-left {
+            clip-path: polygon(
+                0% 0%, 51% 0%, 48% 5%, 53% 10%, 47% 15%, 52% 20%,
+                48% 26%, 54% 31%, 47% 37%, 52% 43%, 48% 49%, 53% 55%,
+                47% 61%, 52% 67%, 48% 73%, 54% 79%, 47% 85%, 52% 91%,
+                49% 96%, 51% 100%, 0% 100%
+            );
+        }
+        /* 울퉁불퉁한 세로 찢김 단면 (우측 절반) */
+        .tear-half-right {
+            clip-path: polygon(
+                51% 0%, 100% 0%, 100% 100%, 51% 100%,
+                49% 96%, 52% 91%, 47% 85%, 54% 79%, 48% 73%, 52% 67%,
+                47% 61%, 53% 55%, 48% 49%, 52% 43%, 47% 37%, 54% 31%,
+                48% 26%, 52% 20%, 47% 15%, 53% 10%, 48% 5%
+            );
+        }
+        .tear-pack.opened .tear-half-left {
+            transform: translateX(-115%) rotate(-10deg);
+            opacity: 0;
+        }
+        .tear-pack.opened .tear-half-right {
+            transform: translateX(115%) rotate(10deg);
+            opacity: 0;
+        }
+        .tear-pack.opened .tear-seam-wrap {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .tear-pack-inner {
+            transform: scale(0.86);
+            opacity: 0.35;
+            transition: transform 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.45s ease;
+        }
+        .tear-pack.opened .tear-pack-inner {
+            transform: scale(1);
+            opacity: 1;
+        }
+        /* 세로로 길게 빛나는 찢김선 */
+        .tear-seam-glow {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 8px;
+            transform: translateX(-50%);
+            background: linear-gradient(180deg, #fff7ad, #ffd700, #ffffff);
+            box-shadow: 0 0 18px rgba(255, 215, 0, 0.95), 0 0 8px #ffffff;
+            border-radius: 9999px;
+            pointer-events: none;
+        }
+        @keyframes tearShimmerV {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(220%); }
+        }
+        .tear-hint-shimmer-v::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            height: 45%;
+            background: linear-gradient(180deg, transparent, rgba(255,255,255,0.28), transparent);
+            animation: tearShimmerV 2s infinite;
+            pointer-events: none;
+        }
+
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 215, 0, 0.35); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 215, 0, 0.6); }
+
+        /* 시작 버튼 활성화 효과 */
+        .start-btn-active {
+            background: linear-gradient(90deg, #10b981 0%, #34d399 50%, #059669 100%);
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.6), 0 6px 0 #047857;
+            color: #022c22;
+        }
+        .start-btn-active:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.5), 0 2px 0 #047857;
+        }
+
+        /* 상위권 두근두근 딜레이 연출 오버레이 */
+        @keyframes suspenseFlash {
+            0%, 100% { box-shadow: inset 0 0 120px rgba(255, 215, 0, 0.15); }
+            50% { box-shadow: inset 0 0 220px rgba(255, 215, 0, 0.65), inset 0 0 80px rgba(255, 59, 48, 0.45); }
+        }
+        .suspense-active {
+            animation: suspenseFlash 0.45s ease-in-out infinite;
+        }
+        /* 두근두구 연출 아이콘/텍스트 흔들림 */
+        @keyframes drumShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(-4px, 2px) rotate(-1.5deg); }
+            40% { transform: translate(4px, -2px) rotate(1.5deg); }
+            60% { transform: translate(-3px, -1px) rotate(-1deg); }
+            80% { transform: translate(3px, 1px) rotate(1deg); }
+        }
+        .drum-shake {
+            animation: drumShake 0.22s ease-in-out infinite;
+        }
+        /* 실시간 미니 현황 바 스크롤바 숨김 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        /* 실시간 품절 전광판 (오른쪽 → 왼쪽 흐르는 텍스트) */
+        @keyframes soldOutMarquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-100%); }
+        }
+        .marquee-track {
+            display: inline-block;
+            white-space: nowrap;
+            padding-left: 100%;
+            animation: soldOutMarquee 9s linear infinite;
+            will-change: transform;
+        }
+        /* ============================================================
+           멀티 테마 스타일 (settings에서 전환 가능)
+           ============================================================ */
+        /* 1. 골드 & 블랙 연말파티 테마 */
+        body.theme-newyear {
+            background: radial-gradient(circle at 50% -10%, #453314 0%, #1c160b 38%, #090806 75%, #020202 100%);
+        }
+        body.theme-newyear .christmas-lights span:nth-child(odd) {
+            background: #ffd700;
+            box-shadow: 0 0 12px 3px rgba(255, 215, 0, 0.9);
+        }
+        body.theme-newyear .christmas-lights span:nth-child(even) {
+            background: #fff7d6;
+            box-shadow: 0 0 12px 3px rgba(255, 247, 214, 0.8);
+        }
+        body.theme-newyear .neon-box {
+            background: linear-gradient(135deg, rgba(69, 51, 20, 0.65), rgba(20, 16, 8, 0.82));
+            border-color: rgba(251, 191, 36, 0.72);
+            box-shadow: 0 0 22px rgba(251, 191, 36, 0.22), inset 0 0 16px rgba(251, 191, 36, 0.12);
+        }
+        body.theme-newyear .kuji-ticket {
+            background: linear-gradient(145deg, #2d2415 0%, #1a140b 65%, #0d0a06 100%);
+            border-color: rgba(251, 191, 36, 0.85);
+        }
+        body.theme-newyear .kuji-ticket:nth-child(even) {
+            background: linear-gradient(145deg, #4f3a15 0%, #2c200b 65%, #171106 100%);
+        }
+
+        /* 2. 네온 나이트 / 레트로 파티 테마 */
+        body.theme-neon {
+            background: radial-gradient(circle at 50% -10%, #3b0764 0%, #1e1b4b 40%, #090d1f 75%, #040611 100%);
+        }
+        body.theme-neon .christmas-lights span:nth-child(4n+1) {
+            background: #f472b6;
+            box-shadow: 0 0 14px 3px rgba(244, 114, 182, 0.9);
+        }
+        body.theme-neon .christmas-lights span:nth-child(4n+2) {
+            background: #38bdf8;
+            box-shadow: 0 0 14px 3px rgba(56, 189, 248, 0.9);
+        }
+        body.theme-neon .christmas-lights span:nth-child(4n+3) {
+            background: #a855f7;
+            box-shadow: 0 0 14px 3px rgba(168, 85, 247, 0.9);
+        }
+        body.theme-neon .christmas-lights span:nth-child(4n+4) {
+            background: #22d3ee;
+            box-shadow: 0 0 14px 3px rgba(34, 211, 238, 0.9);
+        }
+        body.theme-neon .neon-box {
+            background: linear-gradient(135deg, rgba(88, 28, 135, 0.62), rgba(15, 23, 42, 0.78));
+            border-color: rgba(56, 189, 248, 0.72);
+            box-shadow: 0 0 22px rgba(168, 85, 247, 0.35), inset 0 0 16px rgba(56, 189, 248, 0.2);
+        }
+        body.theme-neon .kuji-ticket {
+            background: linear-gradient(145deg, #db2777 0%, #7e22ce 65%, #3b0764 100%);
+            border-color: rgba(103, 232, 249, 0.8);
+        }
+        body.theme-neon .kuji-ticket:nth-child(even) {
+            background: linear-gradient(145deg, #0284c7 0%, #4338ca 65%, #1e1b4b 100%);
+        }
+
+        /* 3. 미니멀 클래식 테마 */
+        body.theme-minimal {
+            background: radial-gradient(circle at 50% -10%, #334155 0%, #1e293b 42%, #0f172a 85%);
+        }
+        body.theme-minimal .christmas-lights {
+            display: none;
+        }
+        body.theme-minimal .neon-box {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(148, 163, 184, 0.45);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+        }
+        body.theme-minimal .kuji-ticket {
+            background: linear-gradient(145deg, #475569 0%, #334155 70%, #1e293b 100%);
+            border-color: rgba(203, 213, 225, 0.48);
+        }
+        body.theme-minimal .kuji-ticket:nth-child(even) {
+            background: linear-gradient(145deg, #3b4b61 0%, #273449 70%, #172030 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 상단 반짝이는 크리스마스 알전구 가랜드 -->
+    <div class="christmas-lights" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+    </div>
+
+    <!-- 배경 눈 효과 & 폭죽 컨페티 캔버스 -->
+    <canvas id="snowCanvas"></canvas>
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- 메인 앱 컨테이너 -->
+    <div id="app" class="flex-1 flex flex-col max-w-5xl w-full mx-auto px-3 sm:px-6 pt-8 pb-4 sm:py-8">
+        
+        <!-- 1. 상단 헤더 -->
+        <header class="flex flex-wrap items-center justify-between gap-3 mb-4 bg-gradient-to-r from-red-950/75 via-emerald-950/75 to-red-950/75 backdrop-blur-md border border-amber-300/35 rounded-2xl p-3 sm:p-4 shadow-xl">
+            <div class="flex items-center gap-2 sm:gap-3">
+                <span id="headerIconLeft" class="text-2xl sm:text-3xl animate-float">🎄</span>
+                <div>
+                    <h1 id="headerTitleText" class="text-base sm:text-xl font-black tracking-tight bg-gradient-to-r from-amber-200 via-yellow-300 to-rose-300 bg-clip-text text-transparent">
+                        크리스마스 연말파티 쿠지
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-emerald-200/90 font-bold">
+                        남은 쿠폰: <span id="remainingCountBadge" class="text-amber-300 font-black">40</span> / <span id="totalCountBadge">40</span>장
+                    </p>
+                </div>
+                <span id="headerIconRight" class="text-2xl sm:text-3xl animate-float" style="animation-delay: 0.5s;">🎁</span>
+            </div>
+
+            <!-- 우측 컨트롤 버튼 -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button id="fullscreenBtn" onclick="toggleFullscreen()" class="flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-white/10 text-xs sm:text-sm font-bold transition active:scale-95" title="전체화면 전환">
+                    <span id="fullscreenIcon">⛶</span>
+                    <span class="hidden sm:inline" id="fullscreenText">전체화면</span>
+                </button>
+                <button id="soundToggleBtn" onclick="toggleSound()" class="flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-white/10 text-xs sm:text-sm font-bold transition active:scale-95" title="효과음 켜기/끄기">
+                    <span id="soundIcon">🔊</span>
+                    <span class="hidden sm:inline" id="soundText">효과음</span>
+                </button>
+                <button onclick="shuffleUnopened(true)" class="flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-indigo-600/80 hover:bg-indigo-500 border border-indigo-400/40 text-xs sm:text-sm font-bold transition active:scale-95" title="안 뽑힌 쿠폰 위치만 랜덤 섞기">
+                    <span>🔀</span>
+                    <span class="hidden sm:inline">위치 섞기</span>
+                </button>
+                <button onclick="toggleStatusPanel()" class="flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-700/80 hover:bg-emerald-600 border border-emerald-400/40 text-xs sm:text-sm font-bold transition active:scale-95" title="남은 상품 현황 보기">
+                    <span>📊</span>
+                    <span class="hidden sm:inline">상품 현황</span>
+                </button>
+                <button onclick="requestOpenSettings()" class="flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-amber-600/85 hover:bg-amber-500 border border-amber-300/40 text-xs sm:text-sm font-bold transition active:scale-95" title="쿠지 커스텀 설정">
+                    <span id="settingsLockIcon">⚙️</span>
+                    <span class="hidden sm:inline">설정</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 1-2. 실시간 품절 알림 전광판 (상 개수 안내 위 공간) -->
+        <div id="soldOutBanner" class="hidden mb-2 w-full overflow-hidden rounded-xl bg-gradient-to-r from-rose-700/90 via-red-600/90 to-amber-600/90 border border-yellow-200/70 py-1.5 shadow-lg">
+            <div id="soldOutMarqueeText" class="marquee-track text-xs sm:text-sm font-black tracking-wide text-yellow-100">
+                🚨 A상 품절!
+            </div>
+        </div>
+
+        <!-- 1-3. 실시간 남은 수량 미니 현황 바 (항상 한눈에 보이는 컴팩트 배지) -->
+        <div id="miniStatusBar" class="mb-3 flex items-center gap-1.5 overflow-x-auto pb-1 px-0.5 no-scrollbar">
+            <!-- JS로 실시간 렌더링 -->
+        </div>
+
+        <!-- 1-4. 무료 '한 번 더!' 보너스 기회 배너 -->
+        <div id="bonusChanceBanner" class="hidden mb-3 p-3 rounded-2xl bg-gradient-to-r from-amber-500/25 via-yellow-400/30 to-orange-500/25 border-2 border-yellow-300 text-center shadow-lg animate-pulse">
+            <span class="text-sm sm:text-base font-black text-yellow-200">🎉 보너스 '한 번 더!' 기회 <span id="bonusChanceCountText" class="text-white text-lg mx-1">1</span>회 남음! 쿠폰을 1장 더 뽑아주세요!</span>
+        </div>
+
+        <!-- 2. 안내 바 -->
+        <div class="text-center mb-3 px-2">
+            <p class="text-sm sm:text-base font-bold text-slate-100 drop-shadow">
+                원하는 쿠폰을 선택한 뒤 아래의 <span class="text-emerald-300">'시작'</span>을 눌러주세요.
+            </p>
+            <p class="text-xs text-slate-300/80 mt-0.5">(선택한 쿠폰을 다시 누르면 선택을 취소할 수 있습니다.)</p>
+        </div>
+
+        <!-- 3. 네온 상태 바 (뽑기 수, 선택 현황, 랜덤 선택) -->
+        <div class="neon-box rounded-2xl p-3 sm:p-4 mb-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <!-- 한 번에 뽑을 개수 선택 (1/3/5장 + 직접 입력) -->
+            <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-slate-950/50 p-1.5 rounded-xl border border-white/10">
+                <span class="text-xs font-bold text-purple-200 px-1.5">뽑기 수</span>
+                <button onclick="setDrawCount(1)" data-draw="1" class="draw-count-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-black transition">1장</button>
+                <button onclick="setDrawCount(3)" data-draw="3" class="draw-count-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-black transition">3장</button>
+                <button onclick="setDrawCount(5)" data-draw="5" class="draw-count-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-black transition">5장</button>
+                <div class="flex items-center gap-1 pl-1.5 ml-0.5 border-l border-white/15">
+                    <input id="customDrawCountInput" type="number" min="1" max="200" inputmode="numeric" placeholder="직접"
+                        onchange="applyCustomDrawCount()"
+                        onkeydown="if(event.key==='Enter'){applyCustomDrawCount(); this.blur();}"
+                        class="w-16 px-1.5 py-1 rounded-lg bg-slate-900 border border-white/20 text-center text-xs sm:text-sm font-black text-amber-300 focus:outline-none focus:border-amber-400"
+                        title="원하는 뽑기 수 직접 입력">
+                    <span class="text-xs font-bold text-slate-300">장</span>
+                </div>
+            </div>
+
+            <!-- 현재 선택 상태 텍스트 -->
+            <div class="text-sm sm:text-base font-black tracking-wide text-white flex items-center gap-1.5">
+                <span id="selectedStatusText">0 / 1개의 쿠폰이 선택되었습니다.</span>
+            </div>
+
+            <!-- 랜덤 선택 버튼 -->
+            <button onclick="selectRandomTickets()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-400 hover:to-purple-400 text-white font-black text-sm shadow-lg shadow-purple-500/30 border border-white/25 transition active:scale-95 flex items-center justify-center gap-1.5">
+                <span>🎲</span>
+                <span>랜덤 선택</span>
+            </button>
+        </div>
+
+        <!-- 4. 실시간 남은 상품 현황 패널 (접기/펼치기 가능) -->
+        <section id="statusPanel" class="hidden mb-5 bg-slate-900/75 backdrop-blur-md border border-emerald-400/30 rounded-2xl p-4 shadow-xl transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 class="text-sm sm:text-base font-black text-emerald-300 flex items-center gap-2">
+                    <span>📊</span> 실시간 남은 상품 현황
+                </h2>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="downloadSummaryCard()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/40 border border-amber-400/40 text-amber-200 text-xs font-bold transition">
+                        📸 전체 현황 카드 저장
+                    </button>
+                    <button onclick="toggleStatusPanel()" class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded-lg bg-white/5">닫기 ✕</button>
+                </div>
+            </div>
+            <div id="prizeStatusGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+                <!-- JS로 렌더링 -->
+            </div>
+            <!-- 라스트원상 안내 -->
+            <div id="lastOneStatusBanner" class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-xs sm:text-sm">
+                <!-- JS로 렌더링 -->
+            </div>
+        </section>
+
+        <!-- 5. 쿠폰 그리드 (키오스크 메인 뽑기판) -->
+        <main class="flex-1 bg-gradient-to-b from-emerald-950/60 via-slate-950/55 to-red-950/60 backdrop-blur-md border border-amber-300/30 rounded-3xl p-3 sm:p-5 shadow-2xl mb-5">
+            <div id="ticketGrid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 sm:gap-2.5">
+                <!-- JS로 티켓 렌더링 -->
+            </div>
+        </main>
+
+        <!-- 6. 하단 고정 시작 버튼 영역 -->
+        <footer class="sticky bottom-3 z-30 flex justify-center px-2">
+            <button id="startBtn" onclick="startDraw()" disabled class="w-full max-w-md py-4 rounded-2xl text-lg sm:text-xl font-black tracking-wider transition-all duration-200 bg-slate-700/80 text-slate-400 border border-white/10 cursor-not-allowed backdrop-blur-md">
+                쿠폰을 선택해주세요
+            </button>
+        </footer>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 모달 1: 당첨 결과 공개 모달 -->
+    <!-- ========================================== -->
+    <div id="resultModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+        <div class="w-full max-w-3xl bg-slate-900/95 border border-amber-400/40 rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col max-h-[90vh] animate-pop-in">
+            <div class="text-center mb-4">
+                <h2 class="text-xl sm:text-2xl font-black bg-gradient-to-r from-amber-200 via-yellow-400 to-rose-300 bg-clip-text text-transparent">
+                    🎉 두근두근 당첨 결과! 🎉
+                </h2>
+                <p id="resultModalSubtitle" class="text-xs sm:text-sm text-slate-300 mt-1">팩의 가운데를 위에서 아래로 쭉 찢어보세요!</p>
+            </div>
+
+            <!-- 중앙 집중형 티켓 찢기 컨테이너 -->
+            <div id="resultCardsContainer" class="flex-1 overflow-y-auto flex flex-wrap items-center justify-center gap-4 sm:gap-5 p-2 min-h-[300px]">
+                <!-- JS로 카드 렌더링 -->
+            </div>
+
+            <!-- 라스트원상 추가 당첨 배너 -->
+            <div id="lastOneResultBanner" class="hidden mt-4 p-3 rounded-2xl bg-gradient-to-r from-rose-500/25 via-amber-400/30 to-rose-500/25 border-2 border-amber-300 text-center">
+                <p class="text-xs sm:text-sm font-bold text-amber-200">★ 마지막 쿠폰 주인공! 라스트원상 추가 당첨 ★</p>
+                <p id="lastOneResultName" class="text-base sm:text-lg font-black text-white mt-0.5"></p>
+            </div>
+
+            <!-- 하단 확인 및 저장/공유 버튼 -->
+            <div class="mt-5 flex flex-wrap justify-center gap-2 sm:gap-3">
+                <button onclick="revealCurrentCard()" id="revealAllBtn" class="px-4 py-2.5 sm:py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm transition active:scale-95">
+                    바로 열기
+                </button>
+                <button onclick="nextResultCard()" id="nextCardBtn" class="hidden px-6 py-2.5 sm:py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm sm:text-base shadow-lg transition active:scale-95">
+                    다음 티켓 보기 →
+                </button>
+                <button onclick="saveResultCardImage()" id="saveResultBtn" class="hidden px-4 py-2.5 sm:py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg transition active:scale-95 flex items-center gap-1">
+                    <span>📸</span> 결과 카드 저장
+                </button>
+                <button onclick="shareResultCardImage()" id="shareResultBtn" class="hidden px-4 py-2.5 sm:py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg transition active:scale-95 flex items-center gap-1">
+                    <span>📤</span> 공유하기
+                </button>
+                <button onclick="closeResultModal()" id="closeResultBtn" class="px-7 py-2.5 sm:py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm sm:text-base shadow-lg transition active:scale-95">
+                    확인
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 모달 1-2: 상위권 당첨 '두근두근' 딜레이 연출 -->
+    <!-- ========================================== -->
+    <div id="suspenseOverlay" onclick="skipSuspense()" class="hidden fixed inset-0 z-[70] bg-black/90 backdrop-blur-lg flex flex-col items-center justify-center p-6 text-center cursor-pointer suspense-active select-none">
+        <div class="drum-shake">
+            <div class="text-6xl sm:text-8xl mb-4 drop-shadow-[0_0_30px_rgba(255,215,0,0.8)]">🎁</div>
+            <div class="text-2xl sm:text-4xl font-black tracking-wider bg-gradient-to-r from-yellow-200 via-amber-400 to-rose-400 bg-clip-text text-transparent">
+                과연...?! 두구두구...
+            </div>
+            <p class="text-xs sm:text-sm text-amber-200/80 font-bold mt-3 animate-pulse">
+                ✨ 특별한 쿠폰의 기운이 느껴집니다! (터치하면 건너뛰기) ✨
+            </p>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 모달 1-3: 설정 잠금 PIN 입력 키패드 모달 -->
+    <!-- ========================================== -->
+    <div id="pinModal" class="hidden fixed inset-0 z-[80] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-xs bg-slate-900 border border-amber-400/40 rounded-3xl p-5 shadow-2xl text-center animate-pop-in">
+            <div class="text-3xl mb-1">🔒</div>
+            <h3 class="text-lg font-black text-white">관리자 설정 잠금</h3>
+            <p class="text-xs text-slate-400 mt-1 mb-4">4자리 PIN 번호를 입력해주세요.</p>
+
+            <!-- PIN 점 표시 -->
+            <div id="pinDots" class="flex justify-center gap-3 mb-5">
+                <span class="w-4 h-4 rounded-full border-2 border-amber-400/60 bg-transparent transition"></span>
+                <span class="w-4 h-4 rounded-full border-2 border-amber-400/60 bg-transparent transition"></span>
+                <span class="w-4 h-4 rounded-full border-2 border-amber-400/60 bg-transparent transition"></span>
+                <span class="w-4 h-4 rounded-full border-2 border-amber-400/60 bg-transparent transition"></span>
+            </div>
+
+            <!-- 숫자 키패드 -->
+            <div class="grid grid-cols-3 gap-2.5 mb-4">
+                <button onclick="pressPinKey('1')" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-black text-white active:scale-95 transition">1</button>
+                <button onclick="pressPinKey('2')" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-black text-white active:scale-95 transition">2</button>
+                <button onclick="pressPinKey('3')" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-black text-white active:scale-95 transition">3</button>
+                <button onclick="pressPinKey('4')" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-black text-white active:scale-95 transition">4</button>
+                <button onclick="pressPinKey('5')" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-black text-white active:scale-95 transition">5</button>
+                <button onclick="pressPinKey('6')" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-black text-white active:scale-95 transition">6</button>
+                <button onclick="pressPinKey('7')" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-black text-white active:scale-95 transition">7</button>
+                <button onclick="pressPinKey('8')" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-black text-white active:scale-95 transition">8</button>
+                <button onclick="pressPinKey('9')" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-black text-white active:scale-95 transition">9</button>
+                <button onclick="closePinModal()" class="py-3 rounded-xl bg-slate-950 hover:bg-slate-800 text-xs font-bold text-slate-400 active:scale-95 transition">취소</button>
+                <button onclick="pressPinKey('0')" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-black text-white active:scale-95 transition">0</button>
+                <button onclick="pressPinBackspace()" class="py-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/40 text-sm font-black text-rose-300 active:scale-95 transition">⌫</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 모달 2: 커스텀 설정 모달 -->
+    <!-- ========================================== -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+        <div class="w-full max-w-2xl bg-slate-900 border border-white/15 rounded-3xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
+            <!-- 헤더 -->
+            <div class="flex items-center justify-between px-5 py-4 border-b border-white/10 bg-slate-950/60">
+                <h2 class="text-lg sm:text-xl font-black flex items-center gap-2">
+                    <span>⚙️</span> 쿠지 커스텀 설정
+                </h2>
+                <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-bold">✕</button>
+            </div>
+
+            <!-- 본문 (스크롤 영역) -->
+            <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+                
+                <!-- 1. 전체 뽑기 종이 수 설정 -->
+                <div class="bg-slate-800/50 rounded-2xl p-4 border border-white/10">
+                    <label class="block text-sm font-black text-amber-300 mb-2">1. 전체 뽑기 종이 수 설정</label>
+                    <div class="flex flex-wrap items-center gap-2 mb-3">
+                        <button onclick="setTempTotal(20)" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-amber-600 text-xs font-bold transition">20장</button>
+                        <button onclick="setTempTotal(30)" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-amber-600 text-xs font-bold transition">30장</button>
+                        <button onclick="setTempTotal(40)" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-amber-600 text-xs font-bold transition">40장</button>
+                        <button onclick="setTempTotal(60)" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-amber-600 text-xs font-bold transition">60장</button>
+                        <button onclick="setTempTotal(70)" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-amber-600 text-xs font-bold transition">70장</button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <input id="settingTotalTickets" type="number" min="1" max="200" oninput="updateSumComparison()" class="w-28 px-3 py-2 rounded-xl bg-slate-950 border border-white/20 text-white font-bold text-center focus:outline-none focus:border-amber-400">
+                        <span class="text-sm text-slate-300">장</span>
+                    </div>
+                </div>
+
+                <!-- 2. 상품 커스텀 기능 -->
+                <div class="bg-slate-800/50 rounded-2xl p-4 border border-white/10">
+                    <div class="flex items-center justify-between mb-3">
+                        <label class="text-sm font-black text-amber-300">2. 상품 목록 커스텀</label>
+                        <button onclick="addPrizeRow()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold transition">+ 상품 추가</button>
+                    </div>
+
+                    <!-- 수량 합계 비교 배너 -->
+                    <div id="sumComparisonBox" class="mb-3 p-3 rounded-xl text-xs sm:text-sm font-bold flex flex-col sm:flex-row sm:items-center justify-between gap-2 border">
+                        <span id="sumComparisonText">등록 합계: 40장 / 전체: 40장</span>
+                        <div id="sumFixButtons" class="flex flex-wrap gap-1.5 hidden">
+                            <button onclick="matchTotalToSum()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs">총 수량을 합계에 맞추기</button>
+                            <button onclick="fillRemainingToLast()" class="px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs">남은 수량 마지막 등급 채우기</button>
+                        </div>
+                    </div>
+
+                    <!-- '한 번 더!' 보너스 기회 총합 안내 -->
+                    <div class="mb-3 px-3 py-2 rounded-xl bg-yellow-400/10 border border-yellow-400/30 text-[11px] sm:text-xs text-yellow-200 flex items-center justify-between gap-2">
+                        <span>🎉 <strong>'한번더'</strong> 열에서 각 등급에 넣을 무료 기회 개수를 설정하세요.</span>
+                        <span id="totalBonusSummary" class="font-black text-yellow-300 shrink-0">총 0장</span>
+                    </div>
+
+                    <!-- 상품 리스트 컨테이너 -->
+                    <div class="flex items-center gap-2 px-2 pb-1 text-[10px] text-slate-400 font-bold">
+                        <span class="w-7 text-center">색</span>
+                        <span class="w-10 text-center">등급</span>
+                        <span class="flex-1">상품명</span>
+                        <span class="w-12 text-center">수량</span>
+                        <span class="w-12 text-center text-yellow-300" title="'한 번 더!' 보너스 포함 수량">한번더</span>
+                        <span class="w-7 text-center" title="상위권 두근두근 연출 대상">★연출</span>
+                        <span class="w-7"></span>
+                    </div>
+                    <div id="prizeEditorList" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                        <!-- JS로 렌더링 -->
+                    </div>
+
+                    <!-- 라스트원상 설정 -->
+                    <div class="mt-4 pt-4 border-t border-white/10">
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="text-xs sm:text-sm font-bold text-rose-300 flex items-center gap-2">
+                                <input id="settingLastOneEnabled" type="checkbox" class="w-4 h-4 accent-rose-500">
+                                <span>라스트원상(마지막 쿠폰 당첨자 추가 상품) 사용</span>
+                            </label>
+                        </div>
+                        <input id="settingLastOneName" type="text" placeholder="예: 스페셜 크리스마스 케이크" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/20 text-sm text-white focus:outline-none focus:border-rose-400">
+                    </div>
+                </div>
+
+                <!-- 3. 위치 섞기 & 초기화 -->
+                <div class="bg-slate-800/50 rounded-2xl p-4 border border-white/10">
+                    <label class="block text-sm font-black text-amber-300 mb-2">3. 위치 섞기 & 초기화</label>
+                    <p class="text-xs text-slate-400 mb-3">상품 구성을 변경하고 '저장 및 새로 시작'을 누르면 전체가 초기화되며 랜덤 배치됩니다.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="shuffleUnopened(true); closeSettingsModal();" class="flex-1 min-w-[160px] py-2.5 px-3 rounded-xl bg-indigo-600/80 hover:bg-indigo-500 text-xs sm:text-sm font-bold transition">
+                            🔀 안 뽑힌 쿠폰만 위치 섞기
+                        </button>
+                        <button onclick="resetAndShuffleAll()" class="flex-1 min-w-[160px] py-2.5 px-3 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-xs sm:text-sm font-bold transition">
+                            🔄 전체 초기화 및 새로 섞기
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4. 관리자 PIN 잠금 설정 -->
+                <div class="bg-slate-800/50 rounded-2xl p-4 border border-white/10">
+                    <label class="block text-sm font-black text-amber-300 mb-2">4. 관리자 설정 잠금 (PIN 번호)</label>
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <label class="text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-2 cursor-pointer">
+                            <input id="settingPinEnabled" type="checkbox" class="w-4 h-4 accent-amber-400">
+                            <span>설정/초기화 버튼 잠금 사용</span>
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-slate-400">PIN(4자리):</span>
+                            <input id="settingPinCode" type="text" maxlength="4" inputmode="numeric" placeholder="1234" class="w-20 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-white/20 text-center font-black tracking-widest text-sm text-amber-300 focus:outline-none focus:border-amber-400">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. 커스텀 설정 백업 / 불러오기 (JSON) -->
+                <div class="bg-slate-800/50 rounded-2xl p-4 border border-white/10">
+                    <label class="block text-sm font-black text-amber-300 mb-2">5. 커스텀 설정 저장 / 불러오기</label>
+                    <p class="text-xs text-slate-400 mb-3">현재 상품 목록과 수량, 라스트원상 설정을 파일(.json)로 저장하거나 불러옵니다.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportSettingsJSON()" class="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl bg-emerald-600/80 hover:bg-emerald-500 text-xs sm:text-sm font-bold transition">
+                            💾 설정 파일 저장
+                        </button>
+                        <button onclick="document.getElementById('importSettingsFile').click()" class="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl bg-sky-600/80 hover:bg-sky-500 text-xs sm:text-sm font-bold transition">
+                            📂 설정 파일 불러오기
+                        </button>
+                        <input id="importSettingsFile" type="file" accept=".json" class="hidden" onchange="importSettingsJSON(event)">
+                    </div>
+                </div>
+
+                <!-- 6. 디자인 테마 선택 -->
+                <div class="bg-slate-800/50 rounded-2xl p-4 border border-white/10">
+                    <label class="block text-sm font-black text-amber-300 mb-2">6. 디자인 테마 선택</label>
+                    <p class="text-xs text-slate-400 mb-3">파티 분위기에 맞는 디자인을 선택하면 즉시 미리보기로 적용됩니다.</p>
+                    <div id="themeSelectorGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <button type="button" onclick="selectTheme('christmas')" data-theme-btn="christmas" class="theme-btn p-2.5 rounded-xl border text-center transition active:scale-95 bg-slate-950/70 border-white/15">
+                            <div class="text-xl mb-1">🎄</div>
+                            <div class="text-xs font-black text-white">크리스마스</div>
+                            <div class="text-[10px] text-slate-400">레드 & 그린</div>
+                        </button>
+                        <button type="button" onclick="selectTheme('newyear')" data-theme-btn="newyear" class="theme-btn p-2.5 rounded-xl border text-center transition active:scale-95 bg-slate-950/70 border-white/15">
+                            <div class="text-xl mb-1">🥂</div>
+                            <div class="text-xs font-black text-white">연말 골드</div>
+                            <div class="text-[10px] text-slate-400">골드 & 블랙</div>
+                        </button>
+                        <button type="button" onclick="selectTheme('neon')" data-theme-btn="neon" class="theme-btn p-2.5 rounded-xl border text-center transition active:scale-95 bg-slate-950/70 border-white/15">
+                            <div class="text-xl mb-1">🎉</div>
+                            <div class="text-xs font-black text-white">네온 파티</div>
+                            <div class="text-[10px] text-slate-400">핑크 & 퍼플</div>
+                        </button>
+                        <button type="button" onclick="selectTheme('minimal')" data-theme-btn="minimal" class="theme-btn p-2.5 rounded-xl border text-center transition active:scale-95 bg-slate-950/70 border-white/15">
+                            <div class="text-xl mb-1">✨</div>
+                            <div class="text-xs font-black text-white">미니멀</div>
+                            <div class="text-[10px] text-slate-400">심플 클래식</div>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 하단 저장 버튼 -->
+            <div class="px-5 py-3.5 border-t border-white/10 bg-slate-950/70 flex justify-end gap-2">
+                <button onclick="closeSettingsModal()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs sm:text-sm font-bold transition">
+                    닫기
+                </button>
+                <button onclick="saveSettingsAndReset()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-xs sm:text-sm font-black shadow-lg transition active:scale-95">
+                    저장 및 새로 시작
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 커스텀 알림 토스트 / 메시지 박스 -->
+    <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-[120] hidden px-5 py-3 rounded-2xl bg-slate-900/95 border border-amber-400/50 text-white text-sm font-bold shadow-2xl backdrop-blur-md transition-all">
+        메시지
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. 기본 프리셋 및 상태 변수 (localStorage 자동 저장)
+        // ============================================================
+        const STORAGE_KEY = 'christmas_kuji_state_v1';
+
+        const DEFAULT_PRIZES = [
+            { rank: 'A', name: '닌텐도/고급선물', count: 1, color: '#ff3b30', isTop: true, bonusCount: 0 },
+            { rank: 'B', name: '무선이어폰/와인세트', count: 2, color: '#ff9500', isTop: true, bonusCount: 0 },
+            { rank: 'C', name: '무드등', count: 3, color: '#ffcc00', isTop: false, bonusCount: 0 },
+            { rank: 'D', name: '스타벅스 기프티콘', count: 5, color: '#34c759', isTop: false, bonusCount: 0 },
+            { rank: 'E', name: '크리스마스 머그컵', count: 7, color: '#00c7be', isTop: false, bonusCount: 1 },
+            { rank: 'F', name: '트리 오너먼트', count: 10, color: '#32ade6', isTop: false, bonusCount: 1 },
+            { rank: 'G', name: '루돌프 양말/간식', count: 12, color: '#af52de', isTop: false, bonusCount: 2 },
+        ];
+
+        let state = {
+            totalTickets: 40,
+            prizes: JSON.parse(JSON.stringify(DEFAULT_PRIZES)),
+            lastOneEnabled: true,
+            lastOneName: '스페셜 케이크',
+            soundEnabled: true,
+            drawCount: 1,
+            pinEnabled: false,
+            pinCode: '1234',
+            bonusChances: 0,
+            theme: 'christmas',
+            tickets: [], // { id, rank, name, color, isTop, hasBonus, opened, selected }
+        };
+
+        const THEMES = {
+            christmas: {
+                title: '크리스마스 연말파티 쿠지',
+                leftIcon: '🎄',
+                rightIcon: '🎁',
+                packLabelLeft: 'CHRISTMAS',
+                packLabelRight: 'KUJI',
+                packRightIcon: '🎁',
+                footerText: 'Merry Christmas & Happy New Year!',
+                icons: ['🎅', '🎄', '⛄', '🦌', '🔔', '🧦', '🌟', '🎁', '🕯️', '❄️', '🍪', '🎀'],
+                snow: true
+            },
+            newyear: {
+                title: '연말파티 골드 쿠지',
+                leftIcon: '🥂',
+                rightIcon: '✨',
+                packLabelLeft: 'NEW YEAR',
+                packLabelRight: 'GOLD',
+                packRightIcon: '🥂',
+                footerText: 'Happy New Year! Cheers to 2027!',
+                icons: ['🥂', '🍾', '✨', '👑', '🎊', '💎', '⭐', '🎁', '🏆', '🎆', '💫', '🎉'],
+                snow: true
+            },
+            neon: {
+                title: '네온 나이트 파티 쿠지',
+                leftIcon: '🎉',
+                rightIcon: '🪩',
+                packLabelLeft: 'NEON',
+                packLabelRight: 'PARTY',
+                packRightIcon: '🪩',
+                footerText: 'Have a Sparkling Neon Night!',
+                icons: ['🪩', '🎉', '💜', '⚡', '🎧', '🌟', '💖', '🔥', '🎊', '🎵', '💎', '🚀'],
+                snow: false
+            },
+            minimal: {
+                title: '모임 경품 쿠지 뽑기',
+                leftIcon: '🎁',
+                rightIcon: '🎯',
+                packLabelLeft: 'LUCKY',
+                packLabelRight: 'DRAW',
+                packRightIcon: '✨',
+                footerText: 'Thank You for Joining Us!',
+                icons: ['🎁', '🎀', '⭐', '✨', '💎', '🎫', '🍀', '🎯', '🏅', '🎊'],
+                snow: false
+            }
+        };
+        let toastTimer = null;
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.add('hidden');
+            }, 2600);
+        }
+
+        function applyTheme(themeKey) {
+            const key = THEMES[themeKey] ? themeKey : 'christmas';
+            const cfg = THEMES[key];
+            document.body.classList.remove('theme-christmas', 'theme-newyear', 'theme-neon', 'theme-minimal');
+            document.body.classList.add(`theme-${key}`);
+
+            const titleEl = document.getElementById('headerTitleText');
+            const leftEl = document.getElementById('headerIconLeft');
+            const rightEl = document.getElementById('headerIconRight');
+            if (titleEl) titleEl.textContent = cfg.title;
+            if (leftEl) leftEl.textContent = cfg.leftIcon;
+            if (rightEl) rightEl.textContent = cfg.rightIcon;
+
+            const snowEl = document.getElementById('snowCanvas');
+            if (snowEl) snowEl.style.display = cfg.snow ? 'block' : 'none';
+
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                const isActive = btn.dataset.themeBtn === key;
+                btn.className = isActive
+                    ? 'theme-btn p-2.5 rounded-xl border-2 text-center transition active:scale-95 bg-amber-400/20 border-amber-300 shadow-lg shadow-amber-400/20'
+                    : 'theme-btn p-2.5 rounded-xl border text-center transition active:scale-95 bg-slate-950/70 border-white/15 hover:border-white/40';
+            });
+        }
+
+        function selectTheme(themeKey) {
+            state.theme = THEMES[themeKey] ? themeKey : 'christmas';
+            applyTheme(state.theme);
+            renderTicketGrid();
+            saveState();
+            playClickSound();
+        }
+
+        // 전역 런타임 변수 및 오디오 컨텍스트
+        let audioCtx = null;
+        let lastDrawResults = [];
+        let lastDrawIsLastOne = false;
+        let currentResultIndex = 0;
+        let pendingSoldOutRanks = [];
+        let suspenseTimer = null;
+        let suspenseResolve = null;
+        let pinInputBuffer = '';
+        let tempPrizes = [];
+        let tearAbortController = null;
+
+        // ============================================================
+        // 2. 오디오 / 효과음 및 유틸리티
+        // ============================================================
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = { ...state, ...parsed };
+                }
+            } catch (e) {}
+            if (!state.tickets || state.tickets.length === 0) {
+                generateTickets();
+            }
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            updateSoundUI();
+            saveState();
+        }
+
+        function updateSoundUI() {
+            document.getElementById('soundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
+            document.getElementById('soundText').textContent = state.soundEnabled ? '효과음' : '음소거';
+        }
+
+        function playTone(freq, type = 'sine', duration = 0.1, gainVal = 0.1, delay = 0) {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                gain.gain.setValueAtTime(gainVal, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+
+        function playClickSound() {
+            playTone(620, 'triangle', 0.08, 0.12);
+        }
+
+        function playShuffleSound() {
+            for (let i = 0; i < 6; i++) {
+                playTone(300 + Math.random() * 500, 'sine', 0.06, 0.06, i * 0.045);
+            }
+        }
+
+        function playRevealSound(isTop) {
+            if (isTop) {
+                // 화려한 팡파레 효과음
+                const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+                notes.forEach((n, idx) => {
+                    playTone(n, 'triangle', 0.45, 0.14, idx * 0.09);
+                });
+            } else {
+                // 경쾌한 티켓 오픈 소리
+                playTone(440, 'sine', 0.12, 0.1, 0);
+                playTone(660, 'triangle', 0.2, 0.1, 0.08);
+            }
+        }
+
+        function playDrumRollSound(durationMs = 1800) {
+            if (!state.soundEnabled) return;
+            const steps = 18;
+            const interval = (durationMs / 1000) / steps;
+            for (let i = 0; i < steps; i++) {
+                const pitch = 110 + (i / steps) * 140;
+                playTone(pitch, 'triangle', 0.06, 0.08 + (i / steps) * 0.05, i * interval);
+            }
+        }
+
+        function playBonusSound() {
+            const notes = [587.33, 880, 1174.66];
+            notes.forEach((n, i) => playTone(n, 'sine', 0.28, 0.12, i * 0.08));
+        }
+
+        // 종이 '찌익-' 찢어지는 효과음 (화이트 노이즈 + 밴드패스 필터)
+        function playTearSound() {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                const duration = 0.28;
+                const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize * 0.55);
+                }
+
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(1400, audioCtx.currentTime);
+                filter.frequency.exponentialRampToValueAtTime(3400, audioCtx.currentTime + duration);
+                filter.Q.value = 1.6;
+
+                const gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.01, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.28, audioCtx.currentTime + 0.04);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+                noise.start();
+                noise.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        // 모바일 진동 (Haptic Feedback) 유틸리티
+        function triggerVibrate(pattern) {
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (e) {}
+        }
+
+        function showSoldOutBanner(ranks) {
+            const el = document.getElementById('soldOutBanner');
+            const textEl = document.getElementById('soldOutMarqueeText');
+            if (!el || !textEl) return;
+
+            if (!ranks || ranks.length === 0) {
+                el.classList.add('hidden');
+                return;
+            }
+
+            const label = ranks.map(r => `${r}상`).join(', ');
+            const nextText = `🚨 ${label} 품절!   •   남은 쿠폰을 확인하세요!   •   🚨 ${label} 품절!   •   남은 쿠폰을 확인하세요!`;
+
+            // 내용이 바뀌었을 때만 텍스트와 애니메이션을 갱신해 끊김 없는 무한 반복 유지
+            if (textEl.textContent !== nextText || el.classList.contains('hidden')) {
+                textEl.textContent = nextText;
+                textEl.style.animation = 'none';
+                void textEl.offsetWidth;
+                textEl.style.animation = '';
+            }
+            el.classList.remove('hidden');
+        }
+
+        function updateSoldOutBanner() {
+            const allSoldOut = state.prizes
+                .filter(p => state.tickets.filter(t => !t.opened && t.rank === p.rank).length === 0)
+                .map(p => p.rank);
+            showSoldOutBanner(allSoldOut);
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen?.().catch(() => {});
+            } else {
+                document.exitFullscreen?.().catch(() => {});
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            const isFull = Boolean(document.fullscreenElement);
+            document.getElementById('fullscreenIcon').textContent = isFull ? '🗗' : '⛶';
+            document.getElementById('fullscreenText').textContent = isFull ? '창모드' : '전체화면';
+        });
+
+        // ============================================================
+        // 3. 쿠지 생성 및 셔플 로직
+        // ============================================================
+        function generateTickets() {
+            const pool = [];
+            state.prizes.forEach(p => {
+                const total = Math.max(0, Number(p.count) || 0);
+                const bonusTarget = Math.min(total, Math.max(0, Number(p.bonusCount) || 0));
+                for (let i = 0; i < total; i++) {
+                    pool.push({
+                        rank: p.rank,
+                        name: p.name,
+                        color: p.color,
+                        isTop: Boolean(p.isTop),
+                        hasBonus: i < bonusTarget,
+                        opened: false,
+                        selected: false
+                    });
+                }
+            });
+
+            // 수량이 맞지 않을 경우 안전 처리
+            while (pool.length < state.totalTickets) {
+                pool.push({
+                    rank: '?',
+                    name: '보너스 간식',
+                    color: '#64748b',
+                    isTop: false,
+                    hasBonus: false,
+                    opened: false,
+                    selected: false
+                });
+            }
+            if (pool.length > state.totalTickets) {
+                pool.length = state.totalTickets;
+            }
+
+            // Fisher-Yates 셔플
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+
+            state.bonusChances = 0;
+            state.tickets = pool.map((item, idx) => ({ id: idx, ...item }));
+            saveState();
+        }
+
+        function shuffleUnopened(notify = false) {
+            const unopenedIndices = [];
+            const unopenedData = [];
+
+            state.tickets.forEach((t, idx) => {
+                t.selected = false;
+                if (!t.opened) {
+                    unopenedIndices.push(idx);
+                    unopenedData.push({ rank: t.rank, name: t.name, color: t.color, isTop: t.isTop, hasBonus: Boolean(t.hasBonus) });
+                }
+            });
+
+            if (unopenedIndices.length <= 1) {
+                if (notify) showToast('섞을 수 있는 남은 쿠폰이 부족합니다.');
+                return;
+            }
+
+            for (let i = unopenedData.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [unopenedData[i], unopenedData[j]] = [unopenedData[j], unopenedData[i]];
+            }
+
+            unopenedIndices.forEach((ticketIdx, i) => {
+                Object.assign(state.tickets[ticketIdx], unopenedData[i]);
+            });
+
+            playShuffleSound();
+            saveState();
+            renderAll();
+            if (notify) showToast(`🔀 남은 ${unopenedIndices.length}개의 상품 위치를 랜덤으로 섞었습니다!`);
+        }
+
+        function resetAndShuffleAll() {
+            generateTickets();
+            playShuffleSound();
+            saveState();
+            renderAll();
+            closeSettingsModal();
+            showToast('🔄 전체 쿠폰을 초기화하고 새로 섞었습니다!');
+        }
+
+        // ============================================================
+        // 4. UI 렌더링 (헤더, 실시간 현황 바, 쿠폰 그리드, 선택 상태)
+        // ============================================================
+        function renderAll() {
+            applyTheme(state.theme || 'christmas');
+            updateSoundUI();
+            renderHeaderAndStatus();
+            renderTicketGrid();
+            renderPrizeStatusPanel();
+            updateSelectionUI();
+            updateSoldOutBanner();
+        }
+
+        function renderHeaderAndStatus() {
+            const total = state.tickets.length;
+            const remaining = state.tickets.filter(t => !t.opened).length;
+            const remEl = document.getElementById('remainingCountBadge');
+            const totEl = document.getElementById('totalCountBadge');
+            if (remEl) remEl.textContent = remaining;
+            if (totEl) totEl.textContent = total;
+
+            const lockIcon = document.getElementById('settingsLockIcon');
+            if (lockIcon) lockIcon.textContent = state.pinEnabled ? '🔒' : '⚙️';
+
+            // 보너스 '한 번 더!' 기회 배너
+            const bonusBanner = document.getElementById('bonusChanceBanner');
+            const bonusText = document.getElementById('bonusChanceCountText');
+            if (bonusBanner && bonusText) {
+                if (state.bonusChances > 0 && remaining > 0) {
+                    bonusText.textContent = state.bonusChances;
+                    bonusBanner.classList.remove('hidden');
+                } else {
+                    bonusBanner.classList.add('hidden');
+                }
+            }
+
+            // 실시간 남은 수량 미니 현황 바
+            const miniBar = document.getElementById('miniStatusBar');
+            if (miniBar) {
+                miniBar.innerHTML = state.prizes.map(p => {
+                    const left = state.tickets.filter(t => !t.opened && t.rank === p.rank).length;
+                    const soldOut = left === 0;
+                    return `
+                        <button onclick="toggleStatusPanel()" class="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-black transition active:scale-95 ${soldOut ? 'bg-slate-900/70 border-white/10 opacity-50 line-through' : 'bg-slate-900/80 border-amber-300/35 hover:border-amber-300'}">
+                            <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] text-slate-950 font-black" style="background:${p.color}">${p.rank}</span>
+                            <span class="${soldOut ? 'text-slate-400' : 'text-white'}">${left}/${p.count}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderTicketGrid() {
+            const grid = document.getElementById('ticketGrid');
+            if (!grid) return;
+
+            const themeKey = THEMES[state.theme] ? state.theme : 'christmas';
+            const icons = THEMES[themeKey].icons;
+
+            grid.innerHTML = state.tickets.map(t => {
+                if (t.opened) {
+                    return `
+                        <div class="kuji-opened rounded-xl aspect-[4/3] flex flex-col items-center justify-center p-1 text-center select-none">
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-sm sm:text-base font-display font-black text-slate-950 shadow" style="background:${t.color}">${t.rank}</span>
+                            <span class="text-[10px] font-bold text-slate-400 mt-1">NO.${t.id + 1}</span>
+                        </div>
+                    `;
+                }
+                const icon = icons[t.id % icons.length];
+                return `
+                    <button onclick="toggleTicketSelection(${t.id})" class="kuji-ticket ${t.selected ? 'selected' : ''} rounded-xl aspect-[4/3] flex flex-col items-center justify-center p-1 text-center">
+                        <span class="text-xl sm:text-2xl drop-shadow">${icon}</span>
+                        <span class="text-[10px] sm:text-[11px] font-black text-white/95 drop-shadow mt-0.5">NO.${t.id + 1}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderPrizeStatusPanel() {
+            const grid = document.getElementById('prizeStatusGrid');
+            if (grid) {
+                grid.innerHTML = state.prizes.map(p => {
+                    const left = state.tickets.filter(t => !t.opened && t.rank === p.rank).length;
+                    const pct = p.count > 0 ? Math.round((left / p.count) * 100) : 0;
+                    return `
+                        <div class="bg-slate-950/65 border border-white/10 rounded-xl p-2.5 flex items-center gap-2.5 ${left === 0 ? 'opacity-50' : ''}">
+                            <div class="w-8 h-8 rounded-lg flex items-center justify-center font-display font-black text-slate-950 shrink-0" style="background:${p.color}">${p.rank}</div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold text-white truncate">${p.name}</div>
+                                <div class="flex items-center justify-between text-[11px] font-black mt-0.5">
+                                    <span class="${left === 0 ? 'text-rose-400' : 'text-amber-300'}">${left === 0 ? '품절' : `${left} / ${p.count}`}</span>
+                                    <span class="text-slate-400">${pct}%</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const lastOneBanner = document.getElementById('lastOneStatusBanner');
+            if (lastOneBanner) {
+                if (state.lastOneEnabled) {
+                    const remaining = state.tickets.filter(t => !t.opened).length;
+                    lastOneBanner.classList.remove('hidden');
+                    lastOneBanner.innerHTML = `
+                        <span class="font-bold text-rose-300">★ 라스트원상: <span class="text-white">${state.lastOneName}</span></span>
+                        <span class="font-black ${remaining === 0 ? 'text-slate-400' : 'text-amber-300'}">${remaining === 0 ? '당첨 완료' : `마지막 ${remaining}번째 쿠폰!`}</span>
+                    `;
+                } else {
+                    lastOneBanner.classList.add('hidden');
+                }
+            }
+        }
+
+        function toggleStatusPanel() {
+            const panel = document.getElementById('statusPanel');
+            if (!panel) return;
+            panel.classList.toggle('hidden');
+            playClickSound();
+        }
+
+        // ============================================================
+        // 5. 쿠폰 선택, 랜덤 선택, 두근두구 딜레이 및 뽑기 실행
+        // ============================================================
+        function setDrawCount(count) {
+            state.drawCount = Math.max(1, Number(count) || 1);
+            state.tickets.forEach(t => { t.selected = false; });
+            playClickSound();
+            renderTicketGrid();
+            updateSelectionUI();
+            saveState();
+        }
+
+        function applyCustomDrawCount() {
+            const input = document.getElementById('customDrawCountInput');
+            if (!input) return;
+            const remainingCount = state.tickets.filter(t => !t.opened).length;
+            let val = parseInt(input.value, 10);
+            if (isNaN(val) || val < 1) {
+                input.value = state.drawCount;
+                return;
+            }
+            if (remainingCount > 0 && val > remainingCount) {
+                val = remainingCount;
+                input.value = remainingCount;
+                showToast(`남은 쿠폰이 ${remainingCount}장이라 ${remainingCount}장으로 맞췄습니다.`);
+            } else if (remainingCount === 0) {
+                val = 1;
+                input.value = '';
+            }
+            setDrawCount(val);
+        }
+
+        function updateSelectionUI() {
+            const selectedCount = state.tickets.filter(t => t.selected && !t.opened).length;
+            const remainingCount = state.tickets.filter(t => !t.opened).length;
+            const targetCount = Math.min(state.drawCount, remainingCount);
+
+            document.querySelectorAll('.draw-count-btn').forEach(btn => {
+                const isActive = Number(btn.dataset.draw) === state.drawCount;
+                btn.className = isActive
+                    ? 'draw-count-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-black transition bg-amber-400 text-slate-950 shadow'
+                    : 'draw-count-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-black transition text-slate-300 hover:bg-white/10';
+            });
+
+            const customInput = document.getElementById('customDrawCountInput');
+            if (customInput) {
+                // 남은 쿠폰 수에 맞춰 최대 입력/스핀 가능 수량 실시간 제한
+                customInput.max = Math.max(1, remainingCount);
+                const isPreset = [1, 3, 5].includes(state.drawCount);
+                const isFocused = document.activeElement === customInput;
+                if (!isFocused) {
+                    customInput.value = isPreset ? '' : Math.min(state.drawCount, Math.max(1, remainingCount));
+                } else if (remainingCount > 0 && parseInt(customInput.value, 10) > remainingCount) {
+                    customInput.value = remainingCount;
+                }
+                customInput.className = (!isPreset || (isFocused && customInput.value !== ''))
+                    ? 'w-16 px-1.5 py-1 rounded-lg bg-amber-400/20 border-2 border-amber-400 text-center text-xs sm:text-sm font-black text-amber-300 focus:outline-none'
+                    : 'w-16 px-1.5 py-1 rounded-lg bg-slate-900 border border-white/20 text-center text-xs sm:text-sm font-black text-amber-300 focus:outline-none focus:border-amber-400';
+            }
+
+            const statusText = document.getElementById('selectedStatusText');
+            if (statusText) {
+                statusText.textContent = remainingCount === 0
+                    ? '모든 쿠폰이 소진되었습니다! 설정에서 초기화해주세요.'
+                    : `${selectedCount} / ${targetCount}개의 쿠폰이 선택되었습니다.`;
+            }
+
+            const startBtn = document.getElementById('startBtn');
+            if (startBtn) {
+                if (selectedCount > 0) {
+                    startBtn.disabled = false;
+                    startBtn.className = 'w-full max-w-md py-4 rounded-2xl text-lg sm:text-xl font-black tracking-wider transition-all duration-200 start-btn-active cursor-pointer';
+                    startBtn.textContent = `시작 (${selectedCount}장 개봉하기!)`;
+                } else {
+                    startBtn.disabled = true;
+                    startBtn.className = 'w-full max-w-md py-4 rounded-2xl text-lg sm:text-xl font-black tracking-wider transition-all duration-200 bg-slate-700/80 text-slate-400 border border-white/10 cursor-not-allowed backdrop-blur-md';
+                    startBtn.textContent = remainingCount === 0 ? '모든 쿠폰 소진' : '쿠폰을 선택해주세요';
+                }
+            }
+        }
+
+        function toggleTicketSelection(id) {
+            const ticket = state.tickets.find(t => t.id === id);
+            if (!ticket || ticket.opened) return;
+
+            if (ticket.selected) {
+                ticket.selected = false;
+            } else {
+                const selectedCount = state.tickets.filter(t => t.selected && !t.opened).length;
+                const remainingCount = state.tickets.filter(t => !t.opened).length;
+                const maxAllowed = Math.min(state.drawCount, remainingCount);
+                if (selectedCount >= maxAllowed) {
+                    if (maxAllowed === 1) {
+                        state.tickets.forEach(t => { t.selected = false; });
+                        ticket.selected = true;
+                    } else {
+                        showToast(`최대 ${maxAllowed}장까지만 선택할 수 있습니다.`);
+                        return;
+                    }
+                } else {
+                    ticket.selected = true;
+                }
+            }
+
+            playClickSound();
+            triggerVibrate(15);
+            renderTicketGrid();
+            updateSelectionUI();
+        }
+
+        function selectRandomTickets() {
+            const unopened = state.tickets.filter(t => !t.opened);
+            if (unopened.length === 0) {
+                showToast('남은 쿠폰이 없습니다.');
+                return;
+            }
+
+            state.tickets.forEach(t => { t.selected = false; });
+            const pickCount = Math.min(state.drawCount, unopened.length);
+            const shuffled = [...unopened].sort(() => Math.random() - 0.5);
+            shuffled.slice(0, pickCount).forEach(t => { t.selected = true; });
+
+            playShuffleSound();
+            renderTicketGrid();
+            updateSelectionUI();
+        }
+
+        function showSuspenseOverlay(durationMs = 1800) {
+            return new Promise(resolve => {
+                const overlay = document.getElementById('suspenseOverlay');
+                if (!overlay) {
+                    resolve();
+                    return;
+                }
+                suspenseResolve = resolve;
+                overlay.classList.remove('hidden');
+                playDrumRollSound(durationMs);
+                triggerVibrate([35, 90, 35, 90, 45, 80, 60]);
+                clearTimeout(suspenseTimer);
+                suspenseTimer = setTimeout(() => {
+                    overlay.classList.add('hidden');
+                    suspenseResolve = null;
+                    resolve();
+                }, durationMs);
+            });
+        }
+
+        function skipSuspense() {
+            const overlay = document.getElementById('suspenseOverlay');
+            if (overlay) overlay.classList.add('hidden');
+            clearTimeout(suspenseTimer);
+            if (suspenseResolve) {
+                const fn = suspenseResolve;
+                suspenseResolve = null;
+                fn();
+            }
+        }
+
+        function startDraw() {
+            const selected = state.tickets.filter(t => t.selected && !t.opened);
+            if (selected.length === 0) return;
+
+            const prevSoldOut = new Set(
+                state.prizes
+                    .filter(p => state.tickets.filter(t => !t.opened && t.rank === p.rank).length === 0)
+                    .map(p => p.rank)
+            );
+
+            // 보너스 '한 번 더!' 기회 소모 및 신규 획득 계산
+            let bonusEarned = 0;
+            selected.forEach(t => {
+                t.opened = true;
+                t.selected = false;
+                if (t.hasBonus) bonusEarned++;
+            });
+            if (state.bonusChances > 0) {
+                state.bonusChances = Math.max(0, state.bonusChances - selected.length);
+            }
+            state.bonusChances += bonusEarned;
+
+            const remainingAfter = state.tickets.filter(t => !t.opened).length;
+            lastDrawResults = selected.map(t => ({ ...t }));
+            lastDrawIsLastOne = Boolean(state.lastOneEnabled && remainingAfter === 0);
+
+            pendingSoldOutRanks = state.prizes
+                .filter(p => !prevSoldOut.has(p.rank) && state.tickets.filter(t => !t.opened && t.rank === p.rank).length === 0)
+                .map(p => p.rank);
+
+            saveState();
+            renderAll();
+            openResultModal();
+        }
+
+        function openResultModal() {
+            currentResultIndex = 0;
+            showCurrentResultWithSuspense();
+        }
+
+        async function showCurrentResultWithSuspense() {
+            const item = lastDrawResults[currentResultIndex];
+            if (!item) return;
+
+            const total = lastDrawResults.length;
+            const isLastCard = currentResultIndex === total - 1;
+            const isSpecial = item.isTop || (isLastCard && lastDrawIsLastOne);
+            const isFakeSuspense = !isSpecial && Math.random() < 0.18;
+
+            const modal = document.getElementById('resultModal');
+            if (isSpecial || isFakeSuspense) {
+                modal?.classList.add('hidden');
+                await showSuspenseOverlay(1800);
+            }
+
+            modal?.classList.remove('hidden');
+            renderCurrentResultCard();
+        }
+
+        function handleCardOpened(item, isLastCard, total) {
+            playTearSound();
+            triggerVibrate(item.isTop || (isLastCard && lastDrawIsLastOne) ? [60, 40, 120] : [35, 25, 25]);
+            playRevealSound(item.isTop || (isLastCard && lastDrawIsLastOne));
+            if (item.hasBonus) {
+                setTimeout(() => playBonusSound(), 280);
+            }
+            if (item.isTop || (isLastCard && lastDrawIsLastOne)) {
+                launchConfetti(110);
+            }
+
+            const subtitle = document.getElementById('resultModalSubtitle');
+            document.getElementById('revealAllBtn')?.classList.add('hidden');
+            if (!isLastCard) {
+                document.getElementById('nextCardBtn')?.classList.remove('hidden');
+                if (subtitle) subtitle.textContent = `(${currentResultIndex + 1} / ${total}) 확인 완료! 다음 티켓을 열어보세요.`;
+            } else {
+                document.getElementById('saveResultBtn')?.classList.remove('hidden');
+                document.getElementById('shareResultBtn')?.classList.remove('hidden');
+                if (lastDrawIsLastOne) {
+                    const lastOneName = document.getElementById('lastOneResultName');
+                    if (lastOneName) lastOneName.textContent = state.lastOneName;
+                    document.getElementById('lastOneResultBanner')?.classList.remove('hidden');
+                }
+                if (subtitle) subtitle.textContent = `모든 티켓을 확인했습니다! 결과를 저장하거나 확인을 눌러주세요.`;
+            }
+        }
+
+        function renderCurrentResultCard() {
+            if (tearAbortController) {
+                tearAbortController.abort();
+                tearAbortController = null;
+            }
+
+            const container = document.getElementById('resultCardsContainer');
+            const subtitle = document.getElementById('resultModalSubtitle');
+            const revealBtn = document.getElementById('revealAllBtn');
+            const nextBtn = document.getElementById('nextCardBtn');
+            const saveBtn = document.getElementById('saveResultBtn');
+            const shareBtn = document.getElementById('shareResultBtn');
+            const lastOneBanner = document.getElementById('lastOneResultBanner');
+            const lastOneName = document.getElementById('lastOneResultName');
+
+            const item = lastDrawResults[currentResultIndex];
+            if (!item || !container) return;
+
+            const total = lastDrawResults.length;
+            const isLastCard = currentResultIndex === total - 1;
+
+            if (subtitle) {
+                subtitle.textContent = `(${currentResultIndex + 1} / ${total}) 팩의 가운데를 위에서 아래로 쭉 찢어보세요!`;
+            }
+
+            // 개봉 전 버튼 상태 초기화 (저장/공유/다음 숨김)
+            revealBtn?.classList.remove('hidden');
+            nextBtn?.classList.add('hidden');
+            saveBtn?.classList.add('hidden');
+            shareBtn?.classList.add('hidden');
+            lastOneBanner?.classList.add('hidden');
+
+            const bonusBadgeHtml = item.hasBonus
+                ? `<div class="mt-2 px-3 py-1 rounded-full bg-yellow-400 text-slate-950 text-xs font-black shadow animate-bounce">🎉 보너스! 한 번 더 기회 획득!</div>`
+                : '';
+
+            // 뽑은 티켓 번호(홀수/짝수)와 테마에 맞춰 찢는 팩 색상 일치시키기
+            const isEvenTicket = (item.id % 2 === 1); // NO.2, NO.4 등 짝수 번호 (:nth-child(even))
+            const themeKey = THEMES[state.theme] ? state.theme : 'christmas';
+            const packColors = {
+                christmas: {
+                    odd: {
+                        left: 'radial-gradient(circle at 22% 18%, rgba(255, 224, 150, 0.38) 0%, transparent 45%), linear-gradient(145deg, #f03e3e 0%, #c92a2a 38%, #8f101b 72%, #4a040a 100%)',
+                        right: 'radial-gradient(circle at 78% 18%, rgba(255, 224, 150, 0.32) 0%, transparent 45%), linear-gradient(215deg, #e03131 0%, #b31b24 38%, #7a0c16 72%, #3d0308 100%)',
+                        border: 'rgba(255, 220, 90, 0.9)',
+                        glow: '0 20px 50px rgba(214, 40, 40, 0.42), 0 0 28px rgba(255, 215, 0, 0.25)'
+                    },
+                    even: {
+                        left: 'radial-gradient(circle at 22% 18%, rgba(255, 240, 170, 0.32) 0%, transparent 45%), linear-gradient(145deg, #2b9c64 0%, #1b6b45 38%, #0f452c 72%, #062115 100%)',
+                        right: 'radial-gradient(circle at 78% 18%, rgba(255, 240, 170, 0.28) 0%, transparent 45%), linear-gradient(215deg, #238756 0%, #145a39 38%, #0b3622 72%, #041a10 100%)',
+                        border: 'rgba(255, 220, 90, 0.9)',
+                        glow: '0 20px 50px rgba(27, 107, 69, 0.45), 0 0 28px rgba(255, 215, 0, 0.25)'
+                    }
+                },
+                newyear: {
+                    odd: {
+                        left: 'radial-gradient(circle at 22% 18%, rgba(255, 215, 0, 0.32) 0%, transparent 45%), linear-gradient(145deg, #4b3a1f 0%, #2d2415 40%, #141008 75%, #050402 100%)',
+                        right: 'radial-gradient(circle at 78% 18%, rgba(255, 215, 0, 0.26) 0%, transparent 45%), linear-gradient(215deg, #3e3019 0%, #231b0f 40%, #100c06 75%, #040302 100%)',
+                        border: 'rgba(251, 191, 36, 0.95)',
+                        glow: '0 20px 50px rgba(251, 191, 36, 0.3), 0 0 24px rgba(251, 191, 36, 0.2)'
+                    },
+                    even: {
+                        left: 'radial-gradient(circle at 22% 18%, rgba(255, 232, 140, 0.38) 0%, transparent 45%), linear-gradient(145deg, #75561f 0%, #4f3a15 40%, #261b09 75%, #0d0903 100%)',
+                        right: 'radial-gradient(circle at 78% 18%, rgba(255, 232, 140, 0.3) 0%, transparent 45%), linear-gradient(215deg, #63481a 0%, #3d2c10 40%, #1c1406 75%, #0a0702 100%)',
+                        border: 'rgba(251, 191, 36, 0.95)',
+                        glow: '0 20px 50px rgba(251, 191, 36, 0.35), 0 0 28px rgba(255, 215, 0, 0.22)'
+                    }
+                },
+                neon: {
+                    odd: {
+                        left: 'radial-gradient(circle at 22% 18%, rgba(103, 232, 249, 0.35) 0%, transparent 45%), linear-gradient(145deg, #ec4899 0%, #a21caf 40%, #581c87 75%, #240642 100%)',
+                        right: 'radial-gradient(circle at 78% 18%, rgba(244, 114, 182, 0.32) 0%, transparent 45%), linear-gradient(215deg, #db2777 0%, #7e22ce 40%, #3b0764 75%, #19032e 100%)',
+                        border: 'rgba(103, 232, 249, 0.9)',
+                        glow: '0 20px 50px rgba(168, 85, 247, 0.45), 0 0 28px rgba(56, 189, 248, 0.3)'
+                    },
+                    even: {
+                        left: 'radial-gradient(circle at 22% 18%, rgba(186, 230, 253, 0.35) 0%, transparent 45%), linear-gradient(145deg, #0ea5e9 0%, #3730a3 42%, #1e1b4b 78%, #090b24 100%)',
+                        right: 'radial-gradient(circle at 78% 18%, rgba(125, 211, 252, 0.3) 0%, transparent 45%), linear-gradient(215deg, #0284c7 0%, #4338ca 42%, #17153b 78%, #06081c 100%)',
+                        border: 'rgba(103, 232, 249, 0.9)',
+                        glow: '0 20px 50px rgba(14, 165, 233, 0.4), 0 0 28px rgba(99, 102, 241, 0.3)'
+                    }
+                },
+                minimal: {
+                    odd: {
+                        left: 'radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.2) 0%, transparent 45%), linear-gradient(145deg, #64748b 0%, #475569 42%, #1e293b 80%, #0f172a 100%)',
+                        right: 'radial-gradient(circle at 78% 18%, rgba(255, 255, 255, 0.16) 0%, transparent 45%), linear-gradient(215deg, #56657a 0%, #334155 42%, #172033 80%, #0b1120 100%)',
+                        border: 'rgba(226, 232, 240, 0.7)',
+                        glow: '0 20px 45px rgba(15, 23, 42, 0.6)'
+                    },
+                    even: {
+                        left: 'radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.18) 0%, transparent 45%), linear-gradient(145deg, #526782 0%, #3b4b61 42%, #1a2436 80%, #0c121e 100%)',
+                        right: 'radial-gradient(circle at 78% 18%, rgba(255, 255, 255, 0.14) 0%, transparent 45%), linear-gradient(215deg, #455870 0%, #273449 42%, #131c2b 80%, #090e17 100%)',
+                        border: 'rgba(226, 232, 240, 0.7)',
+                        glow: '0 20px 45px rgba(15, 23, 42, 0.6)'
+                    }
+                }
+            };
+            const currentPackStyle = isEvenTicket ? packColors[themeKey].even : packColors[themeKey].odd;
+            const currentTheme = THEMES[themeKey];
+            const themeIcon = currentTheme.icons[item.id % currentTheme.icons.length];
+
+            container.innerHTML = `
+                <div class="tear-pack relative w-64 sm:w-72 h-80 sm:h-96 rounded-3xl overflow-hidden border-2 bg-slate-950 cursor-grab active:cursor-grabbing" style="border-color: ${currentPackStyle.border}; box-shadow: ${currentPackStyle.glow};" data-opened="false">
+                    <!-- 안쪽 당첨 상품 결과 -->
+                    <div class="tear-pack-inner absolute inset-0 flex flex-col items-center justify-center p-5 text-center" style="background: radial-gradient(circle at 50% 35%, ${item.color}44 0%, #0f172a 75%);">
+                        <span class="px-3 py-1 rounded-full text-[11px] font-black tracking-wider bg-white/10 text-amber-200 mb-3">NO.${item.id + 1}</span>
+                        <div class="w-24 h-24 rounded-3xl flex items-center justify-center text-5xl font-display font-black text-slate-950 shadow-2xl mb-4" style="background: ${item.color};">
+                            ${item.rank}
+                        </div>
+                        <p class="text-xs font-bold text-amber-300 mb-1">${item.isTop ? '★ 상위권 대박 당첨! ★' : '축하합니다!'}</p>
+                        <h3 class="text-lg sm:text-xl font-black text-white leading-snug break-keep">${item.name}</h3>
+                        ${bonusBadgeHtml}
+                    </div>
+
+                    <!-- 좌측 절반 껍질 (울퉁불퉁 세로 절단면 + 입체 광택) -->
+                    <div class="tear-half-left flex items-center justify-start pl-5" style="background: ${currentPackStyle.left}; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 6px 0 18px rgba(255,255,255,0.08), inset -8px 0 22px rgba(0,0,0,0.45);">
+                        <span class="text-4xl drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]">${themeIcon}</span>
+                    </div>
+
+                    <!-- 우측 절반 껍질 (울퉁불퉁 세로 절단면 + 입체 광택) -->
+                    <div class="tear-half-right flex items-center justify-end pr-5" style="background: ${currentPackStyle.right}; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset -6px 0 18px rgba(255,255,255,0.08), inset 8px 0 22px rgba(0,0,0,0.45);">
+                        <span class="text-4xl drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]">${currentTheme.packRightIcon}</span>
+                    </div>
+
+                    <!-- 상하단 장식 및 가운데 세로 찢기 가이드 -->
+                    <div class="tear-seam-wrap absolute inset-0 pointer-events-none">
+                        <div class="absolute top-3 left-4 text-[10px] font-black tracking-widest text-white/80">${currentTheme.packLabelLeft}</div>
+                        <div class="absolute top-3 right-4 text-[10px] font-black tracking-widest text-white/80">${currentTheme.packLabelRight}</div>
+                        <div class="absolute bottom-3 left-4 text-[10px] font-black text-white/85">NO.${item.id + 1}</div>
+                        <div class="absolute bottom-3 right-4 text-[10px] font-black text-white/85">TEAR ↓</div>
+
+                        <div class="tear-hint-shimmer-v absolute top-6 bottom-6 left-1/2 -translate-x-1/2 w-8 rounded-full bg-black/35 border border-white/30 flex items-center justify-center overflow-hidden">
+                            <span class="text-[11px] font-black text-yellow-200 tracking-widest" style="writing-mode: vertical-rl;">✂ 아래로 쭉 찢기</span>
+                        </div>
+                        <div class="tear-seam-glow" style="height: 0%;"></div>
+                    </div>
+                </div>
+            `;
+
+            const packEl = container.querySelector('.tear-pack');
+            attachTearGesture(packEl, () => handleCardOpened(item, isLastCard, total));
+        }
+
+        function attachTearGesture(packEl, onOpened) {
+            if (!packEl) return;
+            tearAbortController = new AbortController();
+            const signal = tearAbortController.signal;
+
+            const seamGlow = packEl.querySelector('.tear-seam-glow');
+            const leftHalf = packEl.querySelector('.tear-half-left');
+            const rightHalf = packEl.querySelector('.tear-half-right');
+
+            let isDragging = false;
+            let startY = 0;
+
+            const getClientY = (e) => (e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY);
+
+            const startDrag = (e) => {
+                if (packEl.dataset.opened === 'true') return;
+                isDragging = true;
+                startY = getClientY(e);
+            };
+
+            const moveDrag = (e) => {
+                if (!isDragging || packEl.dataset.opened === 'true') return;
+                const dy = Math.max(0, getClientY(e) - startY);
+                const progress = Math.min(1, dy / 170);
+
+                if (seamGlow) seamGlow.style.height = `${progress * 100}%`;
+                if (leftHalf) leftHalf.style.transform = `translateX(${-progress * 26}%) rotate(${-progress * 3}deg)`;
+                if (rightHalf) rightHalf.style.transform = `translateX(${progress * 26}%) rotate(${progress * 3}deg)`;
+
+                if (progress >= 0.72) {
+                    isDragging = false;
+                    openPackEl(packEl, onOpened);
+                }
+            };
+
+            const endDrag = () => {
+                if (!isDragging || packEl.dataset.opened === 'true') return;
+                isDragging = false;
+                if (seamGlow) seamGlow.style.height = '0%';
+                if (leftHalf) leftHalf.style.transform = '';
+                if (rightHalf) rightHalf.style.transform = '';
+            };
+
+            packEl.addEventListener('mousedown', startDrag, { signal });
+            packEl.addEventListener('touchstart', startDrag, { passive: true, signal });
+            window.addEventListener('mousemove', moveDrag, { signal });
+            window.addEventListener('touchmove', moveDrag, { passive: true, signal });
+            window.addEventListener('mouseup', endDrag, { signal });
+            window.addEventListener('touchend', endDrag, { signal });
+        }
+
+        function openPackEl(packEl, onOpened) {
+            if (!packEl || packEl.dataset.opened === 'true') return;
+            packEl.dataset.opened = 'true';
+            packEl.classList.add('opened');
+            if (tearAbortController) {
+                tearAbortController.abort();
+                tearAbortController = null;
+            }
+            if (typeof onOpened === 'function') onOpened();
+        }
+
+        function revealCurrentCard() {
+            const packEl = document.querySelector('#resultCardsContainer .tear-pack');
+            if (!packEl || packEl.dataset.opened === 'true') return;
+            const item = lastDrawResults[currentResultIndex];
+            const total = lastDrawResults.length;
+            const isLastCard = currentResultIndex === total - 1;
+
+            openPackEl(packEl, () => handleCardOpened(item, isLastCard, total));
+        }
+
+        function nextResultCard() {
+            if (currentResultIndex < lastDrawResults.length - 1) {
+                currentResultIndex++;
+                showCurrentResultWithSuspense();
+            }
+        }
+
+        function closeResultModal() {
+            const packEl = document.querySelector('#resultCardsContainer .tear-pack');
+            const isLastCard = currentResultIndex === lastDrawResults.length - 1;
+            if (packEl && packEl.dataset.opened !== 'true') {
+                showToast('먼저 티켓을 찢어서 결과를 확인해주세요!');
+                return;
+            }
+            if (!isLastCard) {
+                nextResultCard();
+                return;
+            }
+            if (tearAbortController) {
+                tearAbortController.abort();
+                tearAbortController = null;
+            }
+            if (pendingSoldOutRanks.length > 0) {
+                pendingSoldOutRanks = [];
+            }
+            document.getElementById('resultModal').classList.add('hidden');
+            updateSoldOutBanner();
+            const remaining = state.tickets.filter(t => !t.opened).length;
+            if (state.bonusChances > 0 && remaining > 0) {
+                showToast(`🎉 '한 번 더!' 보너스 기회가 ${state.bonusChances}회 있습니다! 쿠폰을 선택해주세요.`);
+            }
+        }
+
+        // ============================================================
+        // 6. 결과 카드 / 전체 현황 카드 이미지 렌더링 & 저장/공유
+        // ============================================================
+        function roundRectPath(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+        }
+
+        function drawCardBackground(ctx, width, height, title, subtitle) {
+            const themeKey = THEMES[state.theme] ? state.theme : 'christmas';
+            const palettes = {
+                christmas: {
+                    bg0: '#1f3b2c', bg1: '#0d1f17', bg2: '#2a0c12',
+                    glow: 'rgba(255, 215, 0, 0.16)',
+                    accent: '#fde047', accentDark: '#ca8a04', sub: '#d1fae5'
+                },
+                newyear: {
+                    bg0: '#3b2c12', bg1: '#141008', bg2: '#060503',
+                    glow: 'rgba(251, 191, 36, 0.22)',
+                    accent: '#fde68a', accentDark: '#b45309', sub: '#fef3c7'
+                },
+                neon: {
+                    bg0: '#3b0764', bg1: '#141236', bg2: '#060818',
+                    glow: 'rgba(56, 189, 248, 0.2)',
+                    accent: '#67e8f9', accentDark: '#c084fc', sub: '#e9d5ff'
+                },
+                minimal: {
+                    bg0: '#334155', bg1: '#1e293b', bg2: '#0f172a',
+                    glow: 'rgba(226, 232, 240, 0.12)',
+                    accent: '#f8fafc', accentDark: '#94a3b8', sub: '#cbd5e1'
+                }
+            };
+            const pal = palettes[themeKey];
+
+            // 깊이감 있는 메인 배경 그라데이션
+            const grad = ctx.createLinearGradient(0, 0, width, height);
+            grad.addColorStop(0, pal.bg0);
+            grad.addColorStop(0.5, pal.bg1);
+            grad.addColorStop(1, pal.bg2);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, width, height);
+
+            // 상단 중앙 스포트라이트 글로우
+            const radial = ctx.createRadialGradient(width / 2, 110, 20, width / 2, 110, width * 0.65);
+            radial.addColorStop(0, pal.glow);
+            radial.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = radial;
+            ctx.fillRect(0, 0, width, height);
+
+            // 배경 은은한 골드 보케 / 별빛 장식
+            for (let i = 0; i < 36; i++) {
+                const bx = ((i * 197 + 53) % (width - 80)) + 40;
+                const by = ((i * 131 + 29) % (height - 80)) + 40;
+                const br = (i % 3) + 1.2;
+                ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 238, 170, 0.22)' : 'rgba(255, 255, 255, 0.14)';
+                ctx.beginPath();
+                ctx.arc(bx, by, br, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 이중 둥근 골드 프레임
+            const frameGrad = ctx.createLinearGradient(0, 0, width, height);
+            frameGrad.addColorStop(0, pal.accent);
+            frameGrad.addColorStop(0.5, pal.accentDark);
+            frameGrad.addColorStop(1, pal.accent);
+
+            roundRectPath(ctx, 22, 22, width - 44, height - 44, 28);
+            ctx.strokeStyle = frameGrad;
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            roundRectPath(ctx, 34, 34, width - 68, height - 68, 22);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // 네 모서리 다이아몬드(✦) 장식
+            ctx.fillStyle = pal.accent;
+            ctx.font = 'bold 20px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const corners = [
+                [48, 48], [width - 48, 48],
+                [48, height - 48], [width - 48, height - 48]
+            ];
+            corners.forEach(([cx, cy]) => ctx.fillText('✦', cx, cy));
+            ctx.textBaseline = 'alphabetic';
+
+            // 상단 타이틀 배지
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+            roundRectPath(ctx, width / 2 - 125, 52, 250, 28, 14);
+            ctx.fill();
+            ctx.fillStyle = pal.accent;
+            ctx.font = 'bold 13px "Outfit", "Noto Sans KR", sans-serif';
+            ctx.fillText('OFFICIAL DRAW RESULT', width / 2, 71);
+
+            // 메인 타이틀
+            const titleGrad = ctx.createLinearGradient(width / 2 - 220, 0, width / 2 + 220, 0);
+            titleGrad.addColorStop(0, '#ffffff');
+            titleGrad.addColorStop(0.5, pal.accent);
+            titleGrad.addColorStop(1, '#ffffff');
+            ctx.fillStyle = titleGrad;
+            ctx.font = 'bold 38px "Noto Sans KR", sans-serif';
+            ctx.fillText(title, width / 2, 128);
+
+            // 날짜/서브타이틀
+            ctx.fillStyle = pal.sub;
+            ctx.font = '18px "Noto Sans KR", sans-serif';
+            ctx.fillText(subtitle, width / 2, 160);
+
+            // 구분선
+            const lineGrad = ctx.createLinearGradient(90, 0, width - 90, 0);
+            lineGrad.addColorStop(0, 'rgba(255,215,0,0)');
+            lineGrad.addColorStop(0.5, pal.accent);
+            lineGrad.addColorStop(1, 'rgba(255,215,0,0)');
+            ctx.strokeStyle = lineGrad;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(90, 182);
+            ctx.lineTo(width - 90, 182);
+            ctx.stroke();
+        }
+
+        function buildResultCardCanvas() {
+            const canvas = document.createElement('canvas');
+            const width = 900;
+            const rows = Math.max(1, lastDrawResults.length);
+            const height = 320 + rows * 106 + (lastDrawIsLastOne ? 96 : 0);
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+
+            const nowStr = new Date().toLocaleString('ko-KR');
+            const currentTheme = THEMES[state.theme] || THEMES.christmas;
+            drawCardBackground(ctx, width, height, `${currentTheme.leftIcon} ${currentTheme.title} ${currentTheme.rightIcon}`, `${nowStr}  •  총 ${lastDrawResults.length}장 당첨`);
+
+            let y = 212;
+            lastDrawResults.forEach(item => {
+                // 카드 그림자 + 둥근 배경
+                ctx.save();
+                ctx.shadowColor = item.isTop ? `${item.color}66` : 'rgba(0, 0, 0, 0.45)';
+                ctx.shadowBlur = item.isTop ? 24 : 12;
+                ctx.shadowOffsetY = 6;
+
+                const rowGrad = ctx.createLinearGradient(68, y, width - 68, y + 86);
+                if (item.isTop) {
+                    rowGrad.addColorStop(0, 'rgba(45, 36, 18, 0.92)');
+                    rowGrad.addColorStop(0.5, 'rgba(24, 24, 38, 0.92)');
+                    rowGrad.addColorStop(1, 'rgba(52, 38, 16, 0.92)');
+                } else {
+                    rowGrad.addColorStop(0, 'rgba(15, 23, 42, 0.88)');
+                    rowGrad.addColorStop(1, 'rgba(22, 32, 54, 0.88)');
+                }
+                roundRectPath(ctx, 68, y, width - 136, 86, 18);
+                ctx.fillStyle = rowGrad;
+                ctx.fill();
+                ctx.restore();
+
+                // 테두리
+                roundRectPath(ctx, 68, y, width - 136, 86, 18);
+                ctx.strokeStyle = item.isTop ? '#fde047' : `${item.color}cc`;
+                ctx.lineWidth = item.isTop ? 2.5 : 1.8;
+                ctx.stroke();
+
+                // 둥근 등급 배지
+                roundRectPath(ctx, 88, y + 14, 58, 58, 14);
+                ctx.fillStyle = item.color;
+                ctx.fill();
+
+                ctx.fillStyle = '#020617';
+                ctx.font = 'bold 32px "Outfit", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(item.rank, 117, y + 54);
+
+                // 쿠폰 번호 & 상품명
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+                ctx.font = 'bold 14px "Noto Sans KR", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`NO.${item.id + 1}  •  ${item.rank}상${item.isTop ? '  ★ 상위권 당첨' : ''}`, 168, y + 34);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 26px "Noto Sans KR", sans-serif';
+                ctx.fillText(item.name, 168, y + 66);
+
+                // 우측 보너스 / 대박 배지
+                if (item.hasBonus) {
+                    roundRectPath(ctx, width - 220, y + 25, 130, 36, 18);
+                    ctx.fillStyle = '#facc15';
+                    ctx.fill();
+                    ctx.fillStyle = '#020617';
+                    ctx.font = 'bold 16px "Noto Sans KR", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('🎉 한 번 더!', width - 155, y + 49);
+                } else if (item.isTop) {
+                    roundRectPath(ctx, width - 196, y + 25, 106, 36, 18);
+                    ctx.fillStyle = 'rgba(253, 224, 71, 0.2)';
+                    ctx.fill();
+                    ctx.strokeStyle = '#fde047';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                    ctx.fillStyle = '#fde047';
+                    ctx.font = 'bold 15px "Noto Sans KR", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('★ 대박!', width - 143, y + 49);
+                }
+                y += 106;
+            });
+
+            if (lastDrawIsLastOne) {
+                roundRectPath(ctx, 68, y + 4, width - 136, 68, 18);
+                const loGrad = ctx.createLinearGradient(68, y, width - 68, y);
+                loGrad.addColorStop(0, 'rgba(225, 29, 72, 0.35)');
+                loGrad.addColorStop(0.5, 'rgba(251, 191, 36, 0.38)');
+                loGrad.addColorStop(1, 'rgba(225, 29, 72, 0.35)');
+                ctx.fillStyle = loGrad;
+                ctx.fill();
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                ctx.fillStyle = '#fef08a';
+                ctx.font = 'bold 24px "Noto Sans KR", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`★ 라스트원상 추가 당첨: ${state.lastOneName} ★`, width / 2, y + 46);
+            }
+
+            ctx.fillStyle = 'rgba(255,255,255,0.55)';
+            ctx.font = 'bold 16px "Outfit", "Noto Sans KR", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(currentTheme.footerText, width / 2, height - 52);
+            return canvas;
+        }
+
+        function saveResultCardImage() {
+            if (lastDrawResults.length === 0) return;
+            const canvas = buildResultCardCanvas();
+            const link = document.createElement('a');
+            link.download = `kuji_result_${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('📸 결과 카드 이미지가 저장되었습니다!');
+        }
+
+        async function shareResultCardImage() {
+            if (lastDrawResults.length === 0) return;
+            const canvas = buildResultCardCanvas();
+            canvas.toBlob(async blob => {
+                if (!blob) return;
+                const file = new File([blob], 'christmas_kuji_result.png', { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({
+                            title: '🎄 크리스마스 연말파티 쿠지 결과',
+                            text: lastDrawResults.map(r => `[${r.rank}상] ${r.name}`).join(', '),
+                            files: [file]
+                        });
+                    } catch (e) {}
+                } else {
+                    saveResultCardImage();
+                    showToast('현재 브라우저는 직접 공유를 지원하지 않아 이미지로 저장했습니다.');
+                }
+            }, 'image/png');
+        }
+
+        function downloadSummaryCard() {
+            const canvas = document.createElement('canvas');
+            const width = 900;
+            const height = 260 + state.prizes.length * 64;
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+
+            const remaining = state.tickets.filter(t => !t.opened).length;
+            drawCardBackground(ctx, width, height, '📊 쿠지 전체 현황 요약', `남은 쿠폰: ${remaining} / ${state.tickets.length}장`);
+
+            let y = 175;
+            state.prizes.forEach(p => {
+                const left = state.tickets.filter(t => !t.opened && t.rank === p.rank).length;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+                ctx.fillRect(64, y, width - 128, 50);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(76, y + 8, 34, 34);
+                ctx.fillStyle = '#020617';
+                ctx.font = 'bold 20px "Outfit", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(p.rank, 93, y + 32);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 22px "Noto Sans KR", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(p.name, 128, y + 33);
+
+                ctx.fillStyle = left === 0 ? '#fb7185' : '#fde047';
+                ctx.textAlign = 'right';
+                ctx.fillText(`${left} / ${p.count}`, width - 85, y + 33);
+                y += 64;
+            });
+
+            const link = document.createElement('a');
+            link.download = `kuji_summary_${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('📸 전체 현황 카드 이미지가 저장되었습니다!');
+        }
+
+        // ============================================================
+        // 7. PIN 잠금 & 커스텀 설정 모달 로직
+        // ============================================================
+        function requestOpenSettings() {
+            if (state.pinEnabled) {
+                pinInputBuffer = '';
+                updatePinDots();
+                document.getElementById('pinModal').classList.remove('hidden');
+            } else {
+                openSettingsModal();
+            }
+        }
+
+        function closePinModal() {
+            document.getElementById('pinModal').classList.add('hidden');
+            pinInputBuffer = '';
+        }
+
+        function updatePinDots() {
+            const dots = document.querySelectorAll('#pinDots span');
+            dots.forEach((dot, i) => {
+                if (i < pinInputBuffer.length) {
+                    dot.className = 'w-4 h-4 rounded-full border-2 border-amber-300 bg-amber-300 transition scale-110';
+                } else {
+                    dot.className = 'w-4 h-4 rounded-full border-2 border-amber-400/60 bg-transparent transition';
+                }
+            });
+        }
+
+        function pressPinKey(num) {
+            if (pinInputBuffer.length >= 4) return;
+            playClickSound();
+            pinInputBuffer += num;
+            updatePinDots();
+
+            if (pinInputBuffer.length === 4) {
+                setTimeout(() => {
+                    if (pinInputBuffer === (state.pinCode || '1234')) {
+                        closePinModal();
+                        openSettingsModal();
+                    } else {
+                        showToast('❌ PIN 번호가 일치하지 않습니다.');
+                        pinInputBuffer = '';
+                        updatePinDots();
+                    }
+                }, 150);
+            }
+        }
+
+        function pressPinBackspace() {
+            if (pinInputBuffer.length > 0) {
+                pinInputBuffer = pinInputBuffer.slice(0, -1);
+                updatePinDots();
+            }
+        }
+
+        function openSettingsModal() {
+            tempPrizes = JSON.parse(JSON.stringify(state.prizes));
+            document.getElementById('settingTotalTickets').value = state.totalTickets;
+            document.getElementById('settingLastOneEnabled').checked = state.lastOneEnabled;
+            document.getElementById('settingLastOneName').value = state.lastOneName;
+            document.getElementById('settingPinEnabled').checked = Boolean(state.pinEnabled);
+            document.getElementById('settingPinCode').value = state.pinCode || '1234';
+            applyTheme(state.theme || 'christmas');
+            renderPrizeEditor();
+            updateSumComparison();
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        function setTempTotal(num) {
+            document.getElementById('settingTotalTickets').value = num;
+            updateSumComparison();
+        }
+
+        function renderPrizeEditor() {
+            const list = document.getElementById('prizeEditorList');
+            list.innerHTML = '';
+
+            tempPrizes.forEach((p, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-1.5 sm:gap-2 bg-slate-950/60 p-2 rounded-xl border border-white/10';
+                row.innerHTML = `
+                    <input type="color" value="${p.color}" onchange="tempPrizes[${idx}].color = this.value" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0 shrink-0" title="등급 색상">
+                    <input type="text" value="${p.rank}" maxlength="2" onchange="tempPrizes[${idx}].rank = this.value.toUpperCase()" class="w-10 px-1 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-center font-black text-xs sm:text-sm text-white uppercase" placeholder="A">
+                    <input type="text" value="${p.name}" onchange="tempPrizes[${idx}].name = this.value" class="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs sm:text-sm text-white" placeholder="상품명">
+                    <input type="number" min="0" value="${p.count}" oninput="const v = Math.max(0, Number(this.value) || 0); tempPrizes[${idx}].count = v; if ((tempPrizes[${idx}].bonusCount || 0) > v) { tempPrizes[${idx}].bonusCount = v; this.nextElementSibling.value = v; } updateSumComparison();" class="w-12 px-1 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-center font-bold text-xs sm:text-sm text-amber-300" title="상품 수량">
+                    <input type="number" min="0" max="${p.count}" value="${p.bonusCount || 0}" oninput="const maxVal = Number(tempPrizes[${idx}].count) || 0; const v = Math.min(maxVal, Math.max(0, Number(this.value) || 0)); tempPrizes[${idx}].bonusCount = v; this.value = v; updateSumComparison();" class="w-12 px-1 py-1.5 rounded-lg bg-slate-900 border border-yellow-400/30 text-center font-bold text-xs sm:text-sm text-yellow-300" title="'한 번 더!' 보너스 포함 수량 (최대 상품 수량까지)">
+                    <label class="w-7 flex items-center justify-center shrink-0 cursor-pointer" title="상위권 두근두근 연출 대상">
+                        <input type="checkbox" ${p.isTop ? 'checked' : ''} onchange="tempPrizes[${idx}].isTop = this.checked" class="w-4 h-4 accent-amber-400">
+                    </label>
+                    <button onclick="removePrizeRow(${idx})" class="w-7 h-7 rounded-lg bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white text-xs font-bold shrink-0">✕</button>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function addPrizeRow() {
+            const nextChar = String.fromCharCode(65 + (tempPrizes.length % 26));
+            const colors = ['#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#00c7be', '#32ade6', '#af52de', '#ff2d55'];
+            tempPrizes.push({
+                rank: nextChar,
+                name: '새 상품',
+                count: 1,
+                bonusCount: 0,
+                color: colors[tempPrizes.length % colors.length],
+                isTop: false
+            });
+            renderPrizeEditor();
+            updateSumComparison();
+        }
+
+        function removePrizeRow(idx) {
+            if (tempPrizes.length <= 1) {
+                showToast('최소 1개 이상의 상품이 필요합니다.');
+                return;
+            }
+            tempPrizes.splice(idx, 1);
+            renderPrizeEditor();
+            updateSumComparison();
+        }
+
+        function updateSumComparison() {
+            const totalInput = Math.max(1, Number(document.getElementById('settingTotalTickets').value) || 0);
+            const sum = tempPrizes.reduce((acc, p) => acc + (Number(p.count) || 0), 0);
+            const bonusSum = tempPrizes.reduce((acc, p) => acc + Math.min(Number(p.count) || 0, Number(p.bonusCount) || 0), 0);
+
+            const bonusSummaryEl = document.getElementById('totalBonusSummary');
+            if (bonusSummaryEl) {
+                bonusSummaryEl.textContent = `총 ${bonusSum}장`;
+            }
+
+            const box = document.getElementById('sumComparisonBox');
+            const text = document.getElementById('sumComparisonText');
+            const fixBtns = document.getElementById('sumFixButtons');
+
+            if (sum === totalInput) {
+                box.className = 'mb-3 p-3 rounded-xl text-xs sm:text-sm font-bold flex flex-col sm:flex-row sm:items-center justify-between gap-2 border bg-emerald-500/15 border-emerald-400/40 text-emerald-300';
+                text.textContent = `✅ 일치합니다! (등록 합계: ${sum}장 / 전체: ${totalInput}장)`;
+                fixBtns.classList.add('hidden');
+            } else {
+                const diff = totalInput - sum;
+                box.className = 'mb-3 p-3 rounded-xl text-xs sm:text-sm font-bold flex flex-col sm:flex-row sm:items-center justify-between gap-2 border bg-amber-500/15 border-amber-400/50 text-amber-200';
+                text.textContent = `⚠️ 불일치: 합계 ${sum}장 / 전체 ${totalInput}장 (${diff > 0 ? `${diff}장 남음` : `${Math.abs(diff)}장 초과`})`;
+                fixBtns.classList.remove('hidden');
+            }
+        }
+
+        function matchTotalToSum() {
+            const sum = tempPrizes.reduce((acc, p) => acc + (Number(p.count) || 0), 0);
+            if (sum < 1) return;
+            document.getElementById('settingTotalTickets').value = sum;
+            updateSumComparison();
+        }
+
+        function fillRemainingToLast() {
+            if (tempPrizes.length === 0) return;
+            const totalInput = Math.max(1, Number(document.getElementById('settingTotalTickets').value) || 0);
+            const sumWithoutLast = tempPrizes.slice(0, -1).reduce((acc, p) => acc + (Number(p.count) || 0), 0);
+            const remaining = Math.max(0, totalInput - sumWithoutLast);
+            tempPrizes[tempPrizes.length - 1].count = remaining;
+            renderPrizeEditor();
+            updateSumComparison();
+        }
+
+        function saveSettingsAndReset() {
+            const totalInput = Math.max(1, Math.min(200, Number(document.getElementById('settingTotalTickets').value) || 40));
+            const pinVal = document.getElementById('settingPinCode').value.replace(/\D/g, '').slice(0, 4);
+            state.totalTickets = totalInput;
+            state.prizes = tempPrizes.filter(p => p.rank.trim() !== '');
+            state.lastOneEnabled = document.getElementById('settingLastOneEnabled').checked;
+            state.lastOneName = document.getElementById('settingLastOneName').value.trim() || '스페셜 선물';
+            state.pinEnabled = document.getElementById('settingPinEnabled').checked;
+            state.pinCode = pinVal.length === 4 ? pinVal : '1234';
+
+            generateTickets();
+            playShuffleSound();
+            renderAll();
+            closeSettingsModal();
+            showToast('✨ 커스텀 설정이 저장되었으며 새 쿠지판이 생성되었습니다!');
+        }
+
+        // 커스텀 설정 JSON 파일 내보내기 / 불러오기
+        function exportSettingsJSON() {
+            const payload = {
+                version: 1,
+                theme: state.theme || 'christmas',
+                totalTickets: Math.max(1, Number(document.getElementById('settingTotalTickets').value) || state.totalTickets),
+                prizes: tempPrizes,
+                lastOneEnabled: document.getElementById('settingLastOneEnabled').checked,
+                lastOneName: document.getElementById('settingLastOneName').value.trim() || '스페셜 선물',
+                pinEnabled: document.getElementById('settingPinEnabled').checked,
+                pinCode: document.getElementById('settingPinCode').value.replace(/\D/g, '').slice(0, 4) || '1234'
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `christmas_kuji_settings_${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('💾 커스텀 설정 파일(.json)이 저장되었습니다!');
+        }
+
+        function importSettingsJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!Array.isArray(data.prizes) || data.prizes.length === 0) {
+                        showToast('❌ 올바른 쿠지 설정 파일이 아닙니다.');
+                        return;
+                    }
+                    tempPrizes = data.prizes.map(p => ({
+                        rank: String(p.rank || 'A').slice(0, 2),
+                        name: String(p.name || '상품'),
+                        count: Math.max(0, Number(p.count) || 0),
+                        bonusCount: Math.max(0, Number(p.bonusCount) || 0),
+                        color: p.color || '#ffcc00',
+                        isTop: Boolean(p.isTop)
+                    }));
+                    document.getElementById('settingTotalTickets').value = Math.max(1, Math.min(200, Number(data.totalTickets) || 40));
+                    document.getElementById('settingLastOneEnabled').checked = Boolean(data.lastOneEnabled);
+                    document.getElementById('settingLastOneName').value = data.lastOneName || '스페셜 선물';
+                    if (typeof data.pinEnabled === 'boolean') {
+                        document.getElementById('settingPinEnabled').checked = data.pinEnabled;
+                    }
+                    if (data.pinCode) {
+                        document.getElementById('settingPinCode').value = String(data.pinCode).slice(0, 4);
+                    }
+                    if (data.theme && THEMES[data.theme]) {
+                        selectTheme(data.theme);
+                    }
+                    renderPrizeEditor();
+                    updateSumComparison();
+                    showToast('📂 설정을 불러왔습니다! 하단의 [저장 및 새로 시작]을 눌러주세요.');
+                } catch (err) {
+                    showToast('❌ 설정 파일을 읽는 중 오류가 발생했습니다.');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // ============================================================
+        // 9. 눈 내리는 애니메이션 (Snowfall Canvas)
+        // ============================================================
+        const snowCanvas = document.getElementById('snowCanvas');
+        const snowCtx = snowCanvas.getContext('2d');
+        let snowflakes = [];
+
+        function resizeCanvases() {
+            snowCanvas.width = window.innerWidth;
+            snowCanvas.height = window.innerHeight;
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+
+        function initSnow() {
+            snowflakes = Array.from({ length: 65 }, () => ({
+                x: Math.random() * snowCanvas.width,
+                y: Math.random() * snowCanvas.height,
+                r: Math.random() * 2.5 + 0.8,
+                d: Math.random() * 0.8 + 0.3,
+                w: Math.random() * 0.6 - 0.3
+            }));
+        }
+
+        function drawSnow() {
+            snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+            snowCtx.fillStyle = 'rgba(255, 250, 240, 0.72)';
+            snowCtx.beginPath();
+            snowflakes.forEach(f => {
+                snowCtx.moveTo(f.x, f.y);
+                snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                f.y += f.d;
+                f.x += f.w + Math.sin(f.y * 0.01) * 0.3;
+                if (f.y > snowCanvas.height) {
+                    f.y = -5;
+                    f.x = Math.random() * snowCanvas.width;
+                }
+            });
+            snowCtx.fill();
+            requestAnimationFrame(drawSnow);
+        }
+
+        // ============================================================
+        // 10. 폭죽 / 컨페티 애니메이션 (Confetti Canvas)
+        // ============================================================
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const confettiCtx = confettiCanvas.getContext('2d');
+        let confettiPieces = [];
+        let confettiRunning = false;
+
+        function launchConfetti(count = 100) {
+            const colors = ['#ffd700', '#ff3b30', '#34c759', '#32ade6', '#ff9500', '#ffffff', '#af52de'];
+            for (let i = 0; i < count; i++) {
+                confettiPieces.push({
+                    x: confettiCanvas.width / 2 + (Math.random() - 0.5) * 180,
+                    y: confettiCanvas.height * 0.45,
+                    vx: (Math.random() - 0.5) * 18,
+                    vy: -Math.random() * 16 - 5,
+                    size: Math.random() * 9 + 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rot: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 15,
+                    alpha: 1
+                });
+            }
+            if (!confettiRunning) {
+                confettiRunning = true;
+                requestAnimationFrame(updateConfetti);
+            }
+        }
+
+        function updateConfetti() {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            for (let idx = confettiPieces.length - 1; idx >= 0; idx--) {
+                const p = confettiPieces[idx];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.42; // gravity
+                p.vx *= 0.985;
+                p.rot += p.vRot;
+                p.alpha -= 0.008;
+
+                confettiCtx.save();
+                confettiCtx.translate(p.x, p.y);
+                confettiCtx.rotate((p.rot * Math.PI) / 180);
+                confettiCtx.globalAlpha = Math.max(0, p.alpha);
+                confettiCtx.fillStyle = p.color;
+                confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                confettiCtx.restore();
+
+                if (p.alpha <= 0 || p.y > confettiCanvas.height + 20) {
+                    confettiPieces.splice(idx, 1);
+                }
+            }
+
+            if (confettiPieces.length > 0) {
+                requestAnimationFrame(updateConfetti);
+            } else {
+                confettiRunning = false;
+                confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+        }
+
+        // ============================================================
+        // 8. 앱 시작
+        // ============================================================
+        // 11. 앱 시작
+        // ============================================================
+        window.addEventListener('resize', resizeCanvases);
+        window.addEventListener('load', () => {
+            resizeCanvases();
+            initSnow();
+            drawSnow();
+            loadState();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
