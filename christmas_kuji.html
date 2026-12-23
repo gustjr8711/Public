@@ -101,6 +101,16 @@
             50% { opacity: 1; transform: scale(1.15); }
         }
 
+        /* BGM 재생 중 헤더 음표 통통 애니메이션 */
+        @keyframes bgmNoteBob {
+            0%, 100% { transform: translateY(0) rotate(-6deg) scale(1); }
+            50% { transform: translateY(-2px) rotate(6deg) scale(1.12); }
+        }
+        .bgm-playing-icon {
+            display: inline-block;
+            animation: bgmNoteBob 1.1s ease-in-out infinite;
+        }
+
         /* 테마별 환경 파티클 & 폭죽/스파크 캔버스 */
         #snowCanvas, #confettiCanvas {
             position: fixed;
@@ -406,10 +416,6 @@
         }
         body.theme-chiikawa .tear-mystery-caption {
             color: rgba(131, 24, 67, 0.62);
-        }
-        .tear-pack.opened .tear-pack-inner {
-            transform: scale(1);
-            opacity: 1;
         }
 
         /* 결과 카드 홀로그램 포일 광택 */
@@ -981,6 +987,10 @@
                     <span id="fullscreenIcon">⛶</span>
                     <span class="hidden sm:inline" id="fullscreenText">전체화면</span>
                 </button>
+                <button id="bgmToggleBtn" onclick="toggleBgm()" class="flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-pink-700/80 hover:bg-pink-600 border border-pink-300/35 text-xs sm:text-sm font-bold transition active:scale-95" title="배경음악(BGM) 켜기/끄기 (단축키 M)">
+                    <span id="bgmIcon">🎵</span>
+                    <span class="hidden sm:inline" id="bgmText">BGM</span>
+                </button>
                 <button id="soundToggleBtn" onclick="toggleSound()" class="flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-white/10 text-xs sm:text-sm font-bold transition active:scale-95" title="효과음 켜기/끄기">
                     <span id="soundIcon">🔊</span>
                     <span class="hidden sm:inline" id="soundText">효과음</span>
@@ -1056,7 +1066,7 @@
             <p class="guide-text-primary text-sm sm:text-base font-bold text-slate-100 drop-shadow">
                 원하는 쿠폰을 선택한 뒤 아래의 <span class="guide-text-accent text-emerald-300">'시작'</span>을 눌러주세요.
             </p>
-            <p class="guide-text-sub text-xs text-slate-300/80 mt-0.5">(선택한 쿠폰을 다시 누르면 선택을 취소할 수 있으며, 키보드 <kbd class="px-1 rounded bg-white/10 text-[10px]">R</kbd> 랜덤 · <kbd class="px-1 rounded bg-white/10 text-[10px]">Enter</kbd> 시작/다음)</p>
+            <p class="guide-text-sub text-xs text-slate-300/80 mt-0.5">(키보드 <kbd class="px-1 rounded bg-white/10 text-[10px]">R</kbd> 랜덤 · <kbd class="px-1 rounded bg-white/10 text-[10px]">M</kbd> BGM · <kbd class="px-1 rounded bg-white/10 text-[10px]">Enter</kbd> 시작/다음 · 첫 터치 시 BGM 자동 재생)</p>
         </div>
 
         <!-- 3. 네온 상태 바 + 참가자 닉네임 태그 -->
@@ -1400,7 +1410,7 @@
                 <!-- 5. 커스텀 설정 저장 / 불러오기 (JSON) -->
                 <div class="bg-slate-800/50 rounded-2xl p-4 border border-white/10">
                     <label class="block text-sm font-black text-amber-300 mb-2">5. 커스텀 설정 저장 / 불러오기</label>
-                    <p class="text-xs text-slate-400 mb-3">현재 상품 구성·수량·테마·라스트원상 설정을 JSON 파일로 백업하거나 다른 기기에서 불러올 수 있습니다.</p>
+                    <p class="text-xs text-slate-400 mb-3">현재 상품 구성·수량·테마·BGM·라스트원상 설정을 JSON 파일로 백업하거나 다른 기기에서 불러올 수 있습니다.</p>
                     <div class="flex flex-wrap gap-2">
                         <button onclick="exportSettingsJSON()" class="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl bg-emerald-600/80 hover:bg-emerald-500 text-xs sm:text-sm font-bold transition">
                             💾 설정 저장 (.json)
@@ -1447,10 +1457,64 @@
                     </div>
                 </div>
 
-                <!-- 7. 사운드 볼륨 & 두근두근 연출 설정 -->
+                <!-- 7. 배경음악 (BGM) 설정 -->
+                <div class="bg-slate-800/50 rounded-2xl p-4 border border-pink-400/25 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label class="block text-sm font-black text-pink-300 flex items-center gap-1.5">
+                            <span>🎵</span> 7. 배경음악 (BGM) 설정
+                        </label>
+                        <span id="settingBgmStatusBadge" class="text-[11px] font-bold text-pink-200 bg-pink-500/15 border border-pink-400/35 px-2 py-0.5 rounded-full">대기 중</span>
+                    </div>
+
+                    <!-- BGM ON/OFF 스위치 + 미리듣기 -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/55 border border-white/10 rounded-xl p-3">
+                        <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                            <input id="settingBgmEnabled" type="checkbox" onchange="handleBgmEnabledToggle(this.checked)" class="w-4 h-4 accent-pink-400">
+                            <span class="text-xs sm:text-sm font-black text-white">BGM 배경음악 재생 사용</span>
+                        </label>
+                        <button type="button" id="bgmPreviewBtn" onclick="toggleBgmPreview()" class="px-3 py-1.5 rounded-xl bg-pink-500/25 hover:bg-pink-500/40 border border-pink-400/50 text-pink-200 text-xs font-black transition active:scale-95">
+                            ▶ 미리듣기
+                        </button>
+                    </div>
+
+                    <!-- BGM 볼륨 슬라이더 -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between text-xs font-bold">
+                            <span class="text-slate-200">BGM 볼륨 (두근두근·팡파르 시 자동 줄어듦)</span>
+                            <span id="settingBgmVolumeText" class="text-pink-300 font-black">35%</span>
+                        </div>
+                        <input id="settingBgmVolume" type="range" min="0" max="100" step="1" value="35"
+                            oninput="handleBgmVolumeInput(this.value)"
+                            class="w-full accent-pink-400 cursor-pointer">
+                    </div>
+
+                    <!-- BGM 트랙(버전) 선택 그리드 -->
+                    <div class="space-y-2 pt-2 border-t border-white/10">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-slate-300">BGM 버전 선택 (선택 즉시 변경 · 총 8곡 + 테마 자동)</span>
+                            <select id="settingBgmTrack" onchange="selectBgmTrack(this.value, true)" class="hidden" aria-hidden="true">
+                                <option value="auto">테마 자동 연동</option>
+                                <option value="christmas">크리스마스 캐롤 오르골</option>
+                                <option value="newyear">연말 골드 라운지</option>
+                                <option value="neon">네온 나이트 파티</option>
+                                <option value="chiikawa">몽글몽글 파스텔</option>
+                                <option value="sakura">봄 벚꽃 피아노 왈츠</option>
+                                <option value="retro">레트로 8비트 아케이드</option>
+                                <option value="minimal">미니멀 칠 앰비언트</option>
+                                <option value="tension">두근두근 긴장 업비트</option>
+                            </select>
+                        </div>
+                        <div id="bgmTrackGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            💡 모든 BGM은 외부 음원 없이 기기 내에서 실시간 합성됩니다. 와이파이 없는 현장에서도 끊기지 않으며, 효과음(SFX)과 별도로 켜고 끌 수 있습니다.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 8. 효과음 볼륨 & 두근두근 연출 설정 -->
                 <div class="bg-slate-800/50 rounded-2xl p-4 border border-white/10 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <label class="block text-sm font-black text-amber-300">7. 효과음 볼륨 & 두근두근 연출 설정</label>
+                        <label class="block text-sm font-black text-amber-300">8. 효과음 볼륨 & 두근두근 연출 설정</label>
                         <span class="text-[11px] font-bold text-emerald-300">변경 즉시 진행판에 반영</span>
                     </div>
 
@@ -1559,6 +1623,20 @@
             retro:     { bg0: '#2563eb', bg1: '#1e1b4b', notch: '#1d4ed8', border: '#facc15', text: '#1d4ed8', ribbon: '#0f172a', accent: '#22d3ee', meta: '#172554' }
         };
         const kujiIconCache = new Map();
+
+        // BGM 트랙 메타데이터 목록 ('auto' 포함)
+        const BGM_TRACK_LIST = [
+            { key: 'auto',      icon: '🎨', label: '테마 자동 연동',       desc: '현재 테마에 맞는 곡 자동 재생' },
+            { key: 'christmas', icon: '🎄', label: '크리스마스 캐롤 오르골', desc: '경쾌한 징글벨 오르골 & 썰매방울' },
+            { key: 'newyear',   icon: '🥂', label: '연말 골드 라운지',     desc: '따뜻한 재즈 EP & 브러시 드럼' },
+            { key: 'neon',      icon: '🎉', label: '네온 나이트 파티',     desc: '신나는 신스팝 & 4비트 베이스' },
+            { key: 'chiikawa',  icon: '🐹', label: '몽글몽글 파스텔',      desc: '귀여운 마림바 & 칼림바 팝' },
+            { key: 'sakura',    icon: '🌸', label: '봄 벚꽃 피아노 왈츠',  desc: '잔잔한 3/4박자 벚꽃 오르골' },
+            { key: 'retro',     icon: '🕹️', label: '레트로 8비트 아케이드', desc: '추억의 오락실 칩튠 멜로디' },
+            { key: 'minimal',   icon: '✨', label: '미니멀 칠 앰비언트',   desc: '차분하고 세련된 로파이 패드' },
+            { key: 'tension',   icon: '🔥', label: '두근두근 긴장 업비트', desc: '결승·라스트원용 서스펜스 리듬' }
+        ];
+        const VALID_BGM_KEYS = new Set(BGM_TRACK_LIST.map(t => t.key));
 
         // 먼작귀 테마용 인라인 SVG 캐릭터 (부드러운 다크 브라운 선, 모찌형 볼살 & 반짝이는 눈)
         const CHIIKAWA_SVGS = {
@@ -1736,6 +1814,9 @@
             roundCompleted: false,
             soundEnabled: true,
             soundVolume: 1,
+            bgmEnabled: true,
+            bgmTrack: 'auto',
+            bgmVolume: 0.35,
             fakeSuspenseRate: 0.15,
             suspenseDuration: 'normal',
             theme: 'christmas',
@@ -1745,8 +1826,21 @@
 
         // 전역 런타임 변수
         let audioCtx = null;
-        let audioMasterGain = null;
-        let audioCompressor = null;
+        let audioMasterGain = null;      // SFX 전용 마스터 게인
+        let audioCompressor = null;      // SFX + BGM 공통 리미터 컴프레서
+        let bgmMasterGain = null;        // BGM 볼륨 게인
+        let bgmDuckGain = null;          // 드럼롤/팡파르 시 자동 덕킹 게인
+        let bgmFilterNode = null;        // 트랙별 따스한 로우패스 필터
+        let bgmTimerId = null;           // BGM 룩어헤드 스케줄러 타이머
+        let bgmIsRunning = false;        // 현재 BGM 스케줄러 동작 여부
+        let bgmPreviewMode = false;      // 설정창 미리듣기 임시 재생 여부
+        let bgmActiveTrackKey = '';      // 현재 실제 재생 중인 트랙 키
+        let bgmNextNoteTime = 0;         // 다음 스텝 스케줄 시간(audioCtx.currentTime 기준)
+        let bgmStepIndex = 0;            // 현재 스텝 인덱스
+        let bgmActiveNodes = new Set();  // 즉시 정지용 활성 오디오 노드 목록
+        let bgmDuckRestoreTimer = null;  // 덕킹 복귀 타이머
+        let bgmAudioUnlocked = false;    // 브라우저 첫 사용자 제스처 언락 여부
+
         let cachedWhiteNoiseBuffer = null;
         let cachedPaperNoiseBuffer = null;
         let lastRipSoundAt = 0;
@@ -1866,6 +1960,13 @@
                 state.soundVolume = 1;
             } else {
                 state.soundVolume = Math.max(0, Math.min(1, state.soundVolume));
+            }
+            if (typeof state.bgmEnabled !== 'boolean') state.bgmEnabled = true;
+            if (!VALID_BGM_KEYS.has(state.bgmTrack)) state.bgmTrack = 'auto';
+            if (typeof state.bgmVolume !== 'number' || !Number.isFinite(state.bgmVolume)) {
+                state.bgmVolume = 0.35;
+            } else {
+                state.bgmVolume = Math.max(0, Math.min(1, state.bgmVolume));
             }
             if (typeof state.fakeSuspenseRate !== 'number' || !Number.isFinite(state.fakeSuspenseRate)) {
                 state.fakeSuspenseRate = 0.15;
@@ -2119,6 +2220,11 @@
             applyTheme(themeKey);
             initAmbientParticles();
             renderTicketGrid();
+            // BGM이 '테마 자동 연동' 모드이고 재생 중이면 자연스럽게 새 테마 곡으로 전환
+            if (state.bgmTrack === 'auto' && !bgmPreviewMode && state.bgmEnabled && bgmAudioUnlocked) {
+                startBgmLoop(resolveBgmTrackKey('auto'), false);
+            }
+            renderBgmControlsUI();
             saveState();
             playClickSound();
         }
@@ -2135,14 +2241,40 @@
         }
 
         // ============================================================
-        // 2. 효과음, 진동, 그랜드 플래시/폭죽, 품절 전광판, 전체화면
+        // 2. 오디오 버스, 효과음(SFX), 다중 트랙 BGM 신시사이저
         // ============================================================
+        const NOTE_SEMITONES = {
+            C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5,
+            'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11
+        };
+        const hzCache = new Map();
+
+        // 음계 문자열('C4', 'F#5', 'Bb3' 등)을 주파수(Hz)로 변환
+        function noteHz(name) {
+            if (!name || name === '-' || name === '.') return 0;
+            if (hzCache.has(name)) return hzCache.get(name);
+            const m = /^([A-G][#b]?)(-?\d)$/.exec(String(name));
+            if (!m) return 0;
+            const midi = (parseInt(m[2], 10) + 1) * 12 + NOTE_SEMITONES[m[1]];
+            const hz = 440 * Math.pow(2, (midi - 69) / 12);
+            hzCache.set(name, hz);
+            return hz;
+        }
+
         function getNormalizedSoundVolume() {
             const raw = state.soundVolume;
             if (typeof raw === 'number' && Number.isFinite(raw)) {
                 return Math.max(0, Math.min(1, raw));
             }
             return 1;
+        }
+
+        function getNormalizedBgmVolume() {
+            const raw = state.bgmVolume;
+            if (typeof raw === 'number' && Number.isFinite(raw)) {
+                return Math.max(0, Math.min(1, raw));
+            }
+            return 0.35;
         }
 
         function getNormalizedFakeSuspenseRate() {
@@ -2160,8 +2292,8 @@
             return isLastOne ? 2200 : 1800;
         }
 
-        function ensureAudioCtx() {
-            if (!state.soundEnabled || getNormalizedSoundVolume() <= 0) return null;
+        // 효과음 여부와 무관하게 공통 AudioContext를 생성/재개
+        function ensureAudioCtxRaw() {
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 if (!AudioCtx) return null;
@@ -2175,10 +2307,16 @@
             }
         }
 
-        // 컴프레서를 거쳐 소리 찢어짐 없이 전체 출력 음량을 확보하는 마스터 노드
-        function getAudioDestination(ctx) {
+        // 효과음(SFX) 재생용 AudioContext 반환 (SFX 음소거 시 null)
+        function ensureAudioCtx() {
+            if (!state.soundEnabled || getNormalizedSoundVolume() <= 0) return null;
+            return ensureAudioCtxRaw();
+        }
+
+        // 공통 리미터 컴프레서 및 SFX/BGM 독립 버스 구성
+        function ensureAudioGraph(ctx) {
             if (!ctx) return null;
-            if (!audioCompressor || !audioMasterGain || audioCompressor.context !== ctx) {
+            if (!audioCompressor || audioCompressor.context !== ctx) {
                 try {
                     audioCompressor = ctx.createDynamicsCompressor();
                     audioCompressor.threshold.setValueAtTime(-16, ctx.currentTime);
@@ -2186,18 +2324,977 @@
                     audioCompressor.ratio.setValueAtTime(6, ctx.currentTime);
                     audioCompressor.attack.setValueAtTime(0.004, ctx.currentTime);
                     audioCompressor.release.setValueAtTime(0.14, ctx.currentTime);
+                    audioCompressor.connect(ctx.destination);
 
+                    // SFX 버스
                     audioMasterGain = ctx.createGain();
                     audioMasterGain.gain.setValueAtTime(getNormalizedSoundVolume(), ctx.currentTime);
+                    audioMasterGain.connect(audioCompressor);
 
-                    audioCompressor.connect(audioMasterGain);
-                    audioMasterGain.connect(ctx.destination);
+                    // BGM 버스 (볼륨 게인 -> 덕킹 게인 -> 따뜻한 로우패스 필터 -> 공통 리미터)
+                    bgmMasterGain = ctx.createGain();
+                    bgmMasterGain.gain.setValueAtTime(getNormalizedBgmVolume() * 0.68, ctx.currentTime);
+
+                    bgmDuckGain = ctx.createGain();
+                    bgmDuckGain.gain.setValueAtTime(1.0, ctx.currentTime);
+
+                    bgmFilterNode = ctx.createBiquadFilter();
+                    bgmFilterNode.type = 'lowpass';
+                    bgmFilterNode.frequency.setValueAtTime(5200, ctx.currentTime);
+                    bgmFilterNode.Q.setValueAtTime(0.5, ctx.currentTime);
+
+                    bgmMasterGain.connect(bgmDuckGain);
+                    bgmDuckGain.connect(bgmFilterNode);
+                    bgmFilterNode.connect(audioCompressor);
                 } catch (e) {
-                    return ctx.destination;
+                    return null;
                 }
             }
-            audioMasterGain.gain.setTargetAtTime(getNormalizedSoundVolume(), ctx.currentTime, 0.01);
-            return audioCompressor;
+            return { sfxDest: audioMasterGain, bgmDest: bgmMasterGain };
+        }
+
+        // 기존 모든 SFX 호출이 자동으로 SFX 버스를 타도록 유지
+        function getAudioDestination(ctx) {
+            if (!ctx) return null;
+            const graph = ensureAudioGraph(ctx);
+            if (!graph || !graph.sfxDest) return ctx.destination;
+            graph.sfxDest.gain.setTargetAtTime(getNormalizedSoundVolume(), ctx.currentTime, 0.01);
+            return graph.sfxDest;
+        }
+
+        // --- BGM 악기 신시사이저 (외부 음원 없이 부드럽고 풍성한 소리 합성) ---
+        function registerBgmNode(node, stopAt) {
+            bgmActiveNodes.add(node);
+            try {
+                node.onended = () => { bgmActiveNodes.delete(node); };
+            } catch (e) {}
+            if (typeof stopAt === 'number' && Number.isFinite(stopAt)) {
+                try { node.stop(stopAt); } catch (e) {}
+            }
+        }
+
+        // 1) 오르골 / 벨 (크리스마스·사쿠라)
+        function bgmPlayMusicBox(ctx, dest, note, time, dur, vol = 0.14) {
+            const freq = noteHz(note);
+            if (!freq) return;
+            try {
+                const osc = ctx.createOscillator();
+                const osc2 = ctx.createOscillator();
+                const g = ctx.createGain();
+                osc.type = 'sine';
+                osc2.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, time);
+                osc2.frequency.setValueAtTime(freq * 2, time);
+                const g2 = ctx.createGain();
+                g2.gain.setValueAtTime(0.24, time);
+                g.gain.setValueAtTime(0.0001, time);
+                g.gain.linearRampToValueAtTime(vol, time + 0.008);
+                g.gain.exponentialRampToValueAtTime(0.0001, time + Math.max(0.18, dur * 1.6));
+                osc.connect(g);
+                osc2.connect(g2);
+                g2.connect(g);
+                g.connect(dest);
+                osc.start(time);
+                osc2.start(time);
+                const end = time + Math.max(0.22, dur * 1.68);
+                registerBgmNode(osc, end);
+                registerBgmNode(osc2, end);
+            } catch (e) {}
+        }
+
+        // 2) 따뜻한 패드 / 스트링 코드
+        function bgmPlayPad(ctx, dest, notes, time, dur, vol = 0.045, wave = 'triangle') {
+            if (!Array.isArray(notes) || notes.length === 0) return;
+            const perNoteVol = vol / Math.max(1, Math.sqrt(notes.length));
+            notes.forEach((n, idx) => {
+                const freq = noteHz(n);
+                if (!freq) return;
+                try {
+                    const osc = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    osc.type = wave;
+                    // 미세한 디튠으로 따뜻한 코러스 느낌
+                    osc.frequency.setValueAtTime(freq * (idx % 2 === 0 ? 0.9985 : 1.0015), time);
+                    const attack = Math.min(0.18, dur * 0.22);
+                    const release = Math.min(0.35, dur * 0.35);
+                    g.gain.setValueAtTime(0.0001, time);
+                    g.gain.linearRampToValueAtTime(perNoteVol, time + attack);
+                    g.gain.setValueAtTime(perNoteVol * 0.92, time + Math.max(attack, dur - release));
+                    g.gain.exponentialRampToValueAtTime(0.0001, time + dur + 0.14);
+                    osc.connect(g);
+                    g.connect(dest);
+                    osc.start(time);
+                    registerBgmNode(osc, time + dur + 0.18);
+                } catch (e) {}
+            });
+        }
+
+        // 3) 따뜻한 일렉트릭 피아노 (연말 라운지·미니멀)
+        function bgmPlayEpiano(ctx, dest, notes, time, dur, vol = 0.085) {
+            const list = Array.isArray(notes) ? notes : [notes];
+            const perNote = vol / Math.max(1, Math.sqrt(list.length));
+            list.forEach(n => {
+                const freq = noteHz(n);
+                if (!freq) return;
+                try {
+                    const car = ctx.createOscillator();
+                    const mod = ctx.createOscillator();
+                    const modG = ctx.createGain();
+                    const g = ctx.createGain();
+                    car.type = 'sine';
+                    mod.type = 'sine';
+                    car.frequency.setValueAtTime(freq, time);
+                    mod.frequency.setValueAtTime(freq * 2, time);
+                    modG.gain.setValueAtTime(freq * 0.38, time);
+                    modG.gain.exponentialRampToValueAtTime(0.1, time + Math.min(0.35, dur));
+                    g.gain.setValueAtTime(0.0001, time);
+                    g.gain.linearRampToValueAtTime(perNote, time + 0.015);
+                    g.gain.exponentialRampToValueAtTime(perNote * 0.35, time + dur * 0.55);
+                    g.gain.exponentialRampToValueAtTime(0.0001, time + dur + 0.25);
+                    mod.connect(modG);
+                    modG.connect(car.frequency);
+                    car.connect(g);
+                    g.connect(dest);
+                    car.start(time);
+                    mod.start(time);
+                    const end = time + dur + 0.28;
+                    registerBgmNode(car, end);
+                    registerBgmNode(mod, end);
+                } catch (e) {}
+            });
+        }
+
+        // 4) 통통 튀는 마림바/칼림바 플럭 (먼작귀 파스텔)
+        function bgmPlayPluck(ctx, dest, note, time, dur, vol = 0.14) {
+            const freq = noteHz(note);
+            if (!freq) return;
+            try {
+                const osc = ctx.createOscillator();
+                const g = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq * 1.015, time);
+                osc.frequency.exponentialRampToValueAtTime(freq, time + 0.028);
+                g.gain.setValueAtTime(0.0001, time);
+                g.gain.linearRampToValueAtTime(vol, time + 0.007);
+                g.gain.exponentialRampToValueAtTime(0.0001, time + Math.max(0.12, dur * 0.95));
+                osc.connect(g);
+                g.connect(dest);
+                osc.start(time);
+                registerBgmNode(osc, time + Math.max(0.15, dur));
+            } catch (e) {}
+        }
+
+        // 5) 부드러운 베이스 (삼각파·사인파·신스)
+        function bgmPlayBass(ctx, dest, note, time, dur, vol = 0.17, wave = 'triangle') {
+            const freq = noteHz(note);
+            if (!freq) return;
+            try {
+                const osc = ctx.createOscillator();
+                const f = ctx.createBiquadFilter();
+                const g = ctx.createGain();
+                osc.type = wave;
+                osc.frequency.setValueAtTime(freq, time);
+                f.type = 'lowpass';
+                f.frequency.setValueAtTime(wave === 'sawtooth' ? 520 : 720, time);
+                g.gain.setValueAtTime(0.0001, time);
+                g.gain.linearRampToValueAtTime(vol, time + 0.014);
+                g.gain.setValueAtTime(vol * 0.78, time + dur * 0.45);
+                g.gain.exponentialRampToValueAtTime(0.0001, time + dur * 0.98);
+                osc.connect(f);
+                f.connect(g);
+                g.connect(dest);
+                osc.start(time);
+                registerBgmNode(osc, time + dur + 0.03);
+            } catch (e) {}
+        }
+
+        // 6) 리드 신스 / 8비트 칩튠 (따뜻한 로우패스 필터링으로 귀 피로 최소화)
+        function bgmPlayLead(ctx, dest, note, time, dur, vol = 0.09, wave = 'square', cutoff = 2200) {
+            const freq = noteHz(note);
+            if (!freq) return;
+            try {
+                const osc = ctx.createOscillator();
+                const f = ctx.createBiquadFilter();
+                const g = ctx.createGain();
+                osc.type = wave;
+                osc.frequency.setValueAtTime(freq, time);
+                f.type = 'lowpass';
+                f.frequency.setValueAtTime(cutoff, time);
+                g.gain.setValueAtTime(0.0001, time);
+                g.gain.linearRampToValueAtTime(vol, time + 0.012);
+                g.gain.setValueAtTime(vol * 0.72, time + dur * 0.55);
+                g.gain.exponentialRampToValueAtTime(0.0001, time + dur * 0.98);
+                osc.connect(f);
+                f.connect(g);
+                g.connect(dest);
+                osc.start(time);
+                registerBgmNode(osc, time + dur + 0.03);
+            } catch (e) {}
+        }
+
+        // 7) 부드러운 퍼커션 (킥 / 하이햇 / 썰매방울)
+        function bgmPlayKick(ctx, dest, time, vol = 0.22) {
+            try {
+                const osc = ctx.createOscillator();
+                const g = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(145, time);
+                osc.frequency.exponentialRampToValueAtTime(42, time + 0.11);
+                g.gain.setValueAtTime(0.0001, time);
+                g.gain.linearRampToValueAtTime(vol, time + 0.004);
+                g.gain.exponentialRampToValueAtTime(0.0001, time + 0.16);
+                osc.connect(g);
+                g.connect(dest);
+                osc.start(time);
+                registerBgmNode(osc, time + 0.18);
+            } catch (e) {}
+        }
+
+        function bgmPlayHat(ctx, dest, time, vol = 0.055, freq = 6800, dur = 0.045) {
+            const whiteBuf = getWhiteNoiseBuffer(ctx);
+            if (!whiteBuf) return;
+            try {
+                const src = ctx.createBufferSource();
+                src.buffer = whiteBuf;
+                const hp = ctx.createBiquadFilter();
+                hp.type = 'highpass';
+                hp.frequency.setValueAtTime(freq, time);
+                const g = ctx.createGain();
+                g.gain.setValueAtTime(0.0001, time);
+                g.gain.linearRampToValueAtTime(vol, time + 0.003);
+                g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+                src.connect(hp);
+                hp.connect(g);
+                g.connect(dest);
+                src.start(time, Math.random() * 0.5, dur + 0.01);
+                registerBgmNode(src);
+            } catch (e) {}
+        }
+
+        function bgmPlaySnare(ctx, dest, time, vol = 0.085) {
+            const whiteBuf = getWhiteNoiseBuffer(ctx);
+            if (!whiteBuf) return;
+            try {
+                const src = ctx.createBufferSource();
+                src.buffer = whiteBuf;
+                const bp = ctx.createBiquadFilter();
+                bp.type = 'bandpass';
+                bp.frequency.setValueAtTime(1900, time);
+                bp.Q.setValueAtTime(0.9, time);
+                const g = ctx.createGain();
+                g.gain.setValueAtTime(0.0001, time);
+                g.gain.linearRampToValueAtTime(vol, time + 0.004);
+                g.gain.exponentialRampToValueAtTime(0.0001, time + 0.11);
+                src.connect(bp);
+                bp.connect(g);
+                g.connect(dest);
+                src.start(time, Math.random() * 0.5, 0.12);
+                registerBgmNode(src);
+            } catch (e) {}
+        }
+
+        // --- 8종 BGM 악보 및 패턴 정의 ---
+        const BGM_SONGS = {
+            // 1. 크리스마스 캐롤 오르골 (징글벨 16마디 클래식 오르골 편곡 + 썰매방울)
+            christmas: (() => {
+                const chords = [
+                    ['C4','E4','G4'], ['C4','E4','G4'], ['C4','E4','G4'], ['C4','E4','G4'],
+                    ['F4','A4','C5'], ['C4','E4','G4'], ['D4','F4','G4'], ['G3','B3','D4'],
+                    ['C4','E4','G4'], ['C4','E4','G4'], ['C4','E4','G4'], ['C4','E4','G4'],
+                    ['F4','A4','C5'], ['C4','E4','G4'], ['G3','B3','F4'], ['C4','E4','G4']
+                ];
+                const bass = ['C3','G2','C3','G2','F2','C3','D3','G2','C3','G2','C3','G2','F2','C3','G2','C3'];
+                const melody = [
+                    'E5',0,'E5',0,'E5',0,0,0,
+                    'E5',0,'E5',0,'E5',0,0,0,
+                    'E5',0,'G5',0,'C5',0,0,'D5',
+                    'E5',0,0,0,0,0,0,0,
+                    'F5',0,'F5',0,'F5',0,0,'F5',
+                    'F5',0,'E5',0,'E5',0,'E5','E5',
+                    'E5',0,'D5',0,'D5',0,'E5',0,
+                    'D5',0,0,0,'G5',0,0,0,
+                    'E5',0,'E5',0,'E5',0,0,0,
+                    'E5',0,'E5',0,'E5',0,0,0,
+                    'E5',0,'G5',0,'C5',0,0,'D5',
+                    'E5',0,0,0,0,0,0,0,
+                    'F5',0,'F5',0,'F5',0,0,'F5',
+                    'F5',0,'E5',0,'E5',0,'E5','E5',
+                    'G5',0,'G5',0,'F5',0,'D5',0,
+                    'C5',0,0,0,0,0,0,0
+                ];
+                return {
+                    bpm: 132,
+                    stepsPerBeat: 2,
+                    totalSteps: 128,
+                    filterFreq: 6800,
+                    scheduleStep(step, t, d, ctx, dest) {
+                        const bar = Math.floor(step / 8);
+                        const beat = step % 8;
+                        const ch = chords[bar];
+                        if (beat === 0) {
+                            bgmPlayPad(ctx, dest, ch, t, d * 7.8, 0.048, 'sine');
+                            bgmPlayBass(ctx, dest, bass[bar], t, d * 3.5, 0.14, 'triangle');
+                        } else if (beat === 4) {
+                            bgmPlayBass(ctx, dest, bass[bar], t, d * 3.2, 0.1, 'triangle');
+                        }
+                        // 반짝이는 오르골 반주 아르페지오
+                        if (beat % 2 === 1) {
+                            const arpNote = ch[(Math.floor(beat / 2)) % ch.length];
+                            bgmPlayMusicBox(ctx, dest, arpNote, t, d * 1.4, 0.055);
+                        }
+                        // 경쾌한 썰매방울(슬레이벨) 리듬
+                        if (beat === 0 || beat === 2 || beat === 4 || beat === 6) {
+                            bgmPlayHat(ctx, dest, t, 0.048, 7600, 0.06);
+                        } else if (beat === 3 || beat === 7) {
+                            bgmPlayHat(ctx, dest, t, 0.025, 8400, 0.04);
+                        }
+                        const m = melody[step];
+                        if (m) {
+                            const sustain = (melody[step + 1] === 0 && melody[step + 2] === 0) ? d * 2.8 : d * 1.5;
+                            bgmPlayMusicBox(ctx, dest, m, t, sustain, 0.17);
+                        }
+                    }
+                };
+            })(),
+
+            // 2. 연말 골드 라운지 (따뜻한 재즈 EP + 워킹 베이스 + 브러시 햇)
+            newyear: (() => {
+                const chords = [
+                    ['F3','A3','C4','E4'], ['D3','F3','A3','C4'],
+                    ['G3','Bb3','D4','F4'], ['C3','E3','Bb3','D4'],
+                    ['A3','C4','E4','G4'], ['D3','F3','A3','C4'],
+                    ['G3','Bb3','D4','F4'], ['C3','E3','G3','Bb3']
+                ];
+                const bassWalk = [
+                    'F2',0,'G2',0,'A2',0,'C3',0,
+                    'D2',0,'E2',0,'F2',0,'A2',0,
+                    'G2',0,'A2',0,'Bb2',0,'D3',0,
+                    'C3',0,'B2',0,'Bb2',0,'G2',0,
+                    'A2',0,'G2',0,'F2',0,'E2',0,
+                    'D2',0,'F2',0,'G2',0,'A2',0,
+                    'G2',0,'Bb2',0,'D3',0,'C3',0,
+                    'C2',0,'E2',0,'G2',0,'F2',0
+                ];
+                const lead = [
+                    'A4',0,0,'C5',0,'E5',0,0,
+                    'D5',0,0,'C5','A4',0,0,0,
+                    'Bb4',0,0,'D5',0,'F5',0,0,
+                    'E5',0,'D5',0,'C5',0,0,0,
+                    'G5',0,0,'E5',0,'C5',0,0,
+                    'D5',0,'F5',0,'A5',0,0,0,
+                    'F5',0,'D5',0,'C5',0,'Bb4',0,
+                    'A4',0,0,'G4',0,0,0,0
+                ];
+                return {
+                    bpm: 92,
+                    stepsPerBeat: 2,
+                    totalSteps: 64,
+                    filterFreq: 4200,
+                    scheduleStep(step, t, d, ctx, dest) {
+                        const bar = Math.floor(step / 8);
+                        const beat = step % 8;
+                        const swing = (beat % 2 === 1) ? d * 0.12 : 0;
+                        const ts = t + swing;
+                        if (beat === 0 || beat === 3) {
+                            bgmPlayEpiano(ctx, dest, chords[bar], ts, d * (beat === 0 ? 2.6 : 4.2), 0.085);
+                        }
+                        if (bassWalk[step]) {
+                            bgmPlayBass(ctx, dest, bassWalk[step], ts, d * 1.8, 0.17, 'triangle');
+                        }
+                        // 브러시 재즈 심벌 느낌
+                        if (beat === 0 || beat === 2 || beat === 4 || beat === 6) {
+                            bgmPlayHat(ctx, dest, t, 0.032, 5400, 0.07);
+                        } else if (beat === 3 || beat === 7) {
+                            bgmPlayHat(ctx, dest, ts, 0.022, 6200, 0.05);
+                        }
+                        if (lead[step]) {
+                            bgmPlayEpiano(ctx, dest, lead[step], ts, d * 2.2, 0.11);
+                        }
+                    }
+                };
+            })(),
+
+            // 3. 네온 나이트 파티 (신나는 신스팝 & 4-on-the-floor 댄스 리듬)
+            neon: (() => {
+                const chords = [
+                    ['A3','C4','E4'], ['F3','A3','C4'], ['C4','E4','G4'], ['G3','B3','D4'],
+                    ['A3','C4','E4'], ['F3','A3','C4'], ['D4','F4','A4'], ['E3','G#3','B3']
+                ];
+                const roots = ['A2','F2','C2','G2','A2','F2','D2','E2'];
+                const octaves = ['A3','F3','C3','G3','A3','F3','D3','E3'];
+                const lead = [
+                    'E5',0,'E5','D5','C5',0,'A4',0,
+                    'C5',0,'D5','E5','F5',0,0,0,
+                    'G5',0,'E5',0,'C5',0,'E5',0,
+                    'D5',0,'B4',0,'G4',0,0,0,
+                    'E5',0,'A5',0,'G5',0,'E5',0,
+                    'F5',0,'E5','D5','C5',0,0,0,
+                    'D5',0,'F5',0,'A5',0,'F5',0,
+                    'E5',0,'G#5',0,'E5',0,0,0
+                ];
+                return {
+                    bpm: 122,
+                    stepsPerBeat: 2,
+                    totalSteps: 64,
+                    filterFreq: 5600,
+                    scheduleStep(step, t, d, ctx, dest) {
+                        const bar = Math.floor(step / 8);
+                        const beat = step % 8;
+                        // 4비트 펀치 킥 + 오프비트 하이햇
+                        if (beat % 2 === 0) {
+                            bgmPlayKick(ctx, dest, t, 0.21);
+                        } else {
+                            bgmPlayHat(ctx, dest, t, 0.058, 7200, 0.055);
+                        }
+                        if (beat === 2 || beat === 6) {
+                            bgmPlaySnare(ctx, dest, t, 0.068);
+                        }
+                        // 옥타브 펌핑 신스 베이스
+                        bgmPlayBass(ctx, dest, beat % 2 === 0 ? roots[bar] : octaves[bar], t, d * 0.85, 0.14, 'sawtooth');
+                        if (beat === 0) {
+                            bgmPlayPad(ctx, dest, chords[bar], t, d * 7.6, 0.05, 'triangle');
+                        }
+                        // 신스 아르페지오 반짝임
+                        bgmPlayPluck(ctx, dest, chords[bar][beat % 3], t, d * 0.8, 0.045);
+                        if (lead[step]) {
+                            bgmPlayLead(ctx, dest, lead[step], t, d * 1.4, 0.082, 'sawtooth', 2400);
+                        }
+                    }
+                };
+            })(),
+
+            // 4. 몽글몽글 파스텔 (귀여운 마림바 & 칼림바 토이팝 — 먼작귀 테마 찰떡)
+            chiikawa: (() => {
+                const chords = [
+                    ['F4','A4','C5'], ['D4','F4','A4'], ['Bb3','D4','F4'], ['C4','E4','G4'],
+                    ['F4','A4','C5'], ['A3','C4','E4'], ['Bb3','D4','F4'], ['C4','E4','G4']
+                ];
+                const bass = ['F3','D3','Bb2','C3','F3','A2','Bb2','C3'];
+                const melody = [
+                    'C5','D5','F5',0,'A5',0,'F5',0,
+                    'D5',0,'F5',0,'A5','G5','F5',0,
+                    'D5','Eb5','F5',0,'D5',0,'Bb4',0,
+                    'C5',0,'E5',0,'G5',0,0,0,
+                    'A5',0,'G5','F5','C5',0,'F5',0,
+                    'E5',0,'C5',0,'A4',0,'C5',0,
+                    'D5',0,'F5','Bb5','A5',0,'F5',0,
+                    'G5',0,'E5','D5','C5',0,0,0
+                ];
+                return {
+                    bpm: 116,
+                    stepsPerBeat: 2,
+                    totalSteps: 64,
+                    filterFreq: 6600,
+                    scheduleStep(step, t, d, ctx, dest) {
+                        const bar = Math.floor(step / 8);
+                        const beat = step % 8;
+                        if (beat === 0 || beat === 4) {
+                            bgmPlayBass(ctx, dest, bass[bar], t, d * 2.1, 0.14, 'sine');
+                            bgmPlayKick(ctx, dest, t, 0.11);
+                        }
+                        if (beat === 2 || beat === 6) {
+                            bgmPlayPluck(ctx, dest, chords[bar][0], t, d * 1.1, 0.055);
+                            bgmPlayPluck(ctx, dest, chords[bar][1], t, d * 1.1, 0.055);
+                            bgmPlayHat(ctx, dest, t, 0.04, 7800, 0.045);
+                        }
+                        if (beat === 0) {
+                            bgmPlayPad(ctx, dest, chords[bar], t, d * 7.2, 0.036, 'sine');
+                        }
+                        if (melody[step]) {
+                            bgmPlayPluck(ctx, dest, melody[step], t, d * 1.3, 0.16);
+                            // 2번 중 1번은 한 옥타브 위 맑은 오르골 하모니
+                            if (step % 4 === 0) bgmPlayMusicBox(ctx, dest, melody[step], t, d * 1.1, 0.045);
+                        }
+                    }
+                };
+            })(),
+
+            // 5. 봄 벚꽃 피아노 왈츠 (잔잔한 3/4박자 오르골 & 아르페지오)
+            sakura: (() => {
+                const chords = [
+                    ['C4','E4','G4'], ['E4','G4','B4'], ['A3','C4','E4'], ['E3','G3','B3'],
+                    ['F3','A3','C4'], ['C4','E4','G4'], ['D4','F4','A4'], ['G3','B3','D4']
+                ];
+                const bass = ['C3','E3','A2','E2','F2','C3','D3','G2'];
+                // 3/4박자 × 2(8분음표) = 마디당 6스텝 × 8마디 = 48스텝
+                const melody = [
+                    'E5',0,'G5',0,'A5',0,
+                    'B5',0,'G5',0,'E5',0,
+                    'C6',0,'B5','A5','G5',0,
+                    'B5',0,0,0,'G5',0,
+                    'A5',0,'C6',0,'A5',0,
+                    'G5',0,'E5',0,'C5',0,
+                    'F5',0,'A5',0,'D5',0,
+                    'G5',0,'E5',0,'D5',0
+                ];
+                return {
+                    bpm: 112,
+                    stepsPerBeat: 2,
+                    totalSteps: 48,
+                    filterFreq: 5600,
+                    scheduleStep(step, t, d, ctx, dest) {
+                        const bar = Math.floor(step / 6);
+                        const beat = step % 6;
+                        const ch = chords[bar];
+                        if (beat === 0) {
+                            bgmPlayBass(ctx, dest, bass[bar], t, d * 4.5, 0.13, 'sine');
+                            bgmPlayPad(ctx, dest, ch, t, d * 5.8, 0.04, 'sine');
+                        }
+                        if (beat === 2 || beat === 4) {
+                            bgmPlayEpiano(ctx, dest, ch, t, d * 1.9, 0.055);
+                        }
+                        if (beat === 1 || beat === 3 || beat === 5) {
+                            bgmPlayMusicBox(ctx, dest, ch[Math.floor(beat / 2) % 3], t, d * 1.8, 0.038);
+                        }
+                        if (melody[step]) {
+                            bgmPlayMusicBox(ctx, dest, melody[step], t, d * 2.5, 0.15);
+                        }
+                    }
+                };
+            })(),
+
+            // 6. 레트로 8비트 아케이드 (귀엽고 신나는 칩튠 오락실 사운드)
+            retro: (() => {
+                const chords = [
+                    ['C4','E4','G4'], ['G3','B3','D4'], ['A3','C4','E4'], ['E3','G3','B3'],
+                    ['F3','A3','C4'], ['C4','E4','G4'], ['F3','A3','C4'], ['G3','B3','D4']
+                ];
+                const bass = ['C3','G2','A2','E2','F2','C3','F2','G2'];
+                const bassFifth = ['G3','D3','E3','B2','C3','G3','C3','D3'];
+                const lead = [
+                    'C5','E5','G5','C6','B5',0,'G5',0,
+                    'G5','F5','E5','D5','G5',0,0,0,
+                    'A5','G5','E5','C5','E5',0,'A5',0,
+                    'G5','E5','B4','E5','G5',0,0,0,
+                    'F5','A5','C6','A5','G5',0,'F5',0,
+                    'E5','G5','C6','G5','E5',0,0,0,
+                    'F5',0,'A5',0,'C6',0,'A5',0,
+                    'B5',0,'G5','F5','D5',0,'G5',0
+                ];
+                return {
+                    bpm: 132,
+                    stepsPerBeat: 2,
+                    totalSteps: 64,
+                    filterFreq: 4800,
+                    scheduleStep(step, t, d, ctx, dest) {
+                        const bar = Math.floor(step / 8);
+                        const beat = step % 8;
+                        // 통통 튀는 트라이앵글 칩 베이스
+                        if (beat % 2 === 0) {
+                            bgmPlayBass(ctx, dest, beat % 4 === 0 ? bass[bar] : bassFifth[bar], t, d * 1.4, 0.16, 'triangle');
+                        }
+                        // 빠른 8비트 반짝 아르페지오
+                        bgmPlayLead(ctx, dest, chords[bar][beat % 3], t, d * 0.45, 0.032, 'triangle', 3600);
+                        // 아케이드 노이즈 드럼
+                        if (beat === 0 || beat === 4) bgmPlayKick(ctx, dest, t, 0.15);
+                        if (beat === 2 || beat === 6) bgmPlaySnare(ctx, dest, t, 0.055);
+                        bgmPlayHat(ctx, dest, t, 0.022, 6500, 0.03);
+                        if (lead[step]) {
+                            bgmPlayLead(ctx, dest, lead[step], t, d * 0.92, 0.072, 'square', 2400);
+                        }
+                    }
+                };
+            })(),
+
+            // 7. 미니멀 칠 앰비언트 (세련되고 잔잔한 라운지 패드)
+            minimal: (() => {
+                const chords = [
+                    ['D4','F#4','A4','C#5'], ['B3','D4','F#4','A4'],
+                    ['G3','B3','D4','F#4'], ['A3','C#4','E4','F#4'],
+                    ['F#3','A3','C#4','E4'], ['B3','D4','F#4','A4'],
+                    ['E3','G3','B3','D4'], ['A3','C#4','E4','G4']
+                ];
+                const bass = ['D2','B2','G2','A2','F#2','B2','E2','A2'];
+                const droplets = [
+                    'A5',0,0,0,0,'F#5',0,0,
+                    'D5',0,0,0,0,0,'E5',0,
+                    'F#5',0,0,0,'D5',0,0,0,
+                    'E5',0,0,0,0,0,0,0,
+                    'C#5',0,0,0,0,'A5',0,0,
+                    'F#5',0,0,0,'D5',0,0,0,
+                    'B4',0,0,0,'D5',0,0,0,
+                    'E5',0,0,0,'C#5',0,0,0
+                ];
+                return {
+                    bpm: 80,
+                    stepsPerBeat: 2,
+                    totalSteps: 64,
+                    filterFreq: 3400,
+                    scheduleStep(step, t, d, ctx, dest) {
+                        const bar = Math.floor(step / 8);
+                        const beat = step % 8;
+                        if (beat === 0) {
+                            bgmPlayPad(ctx, dest, chords[bar], t, d * 8.2, 0.052, 'sine');
+                            bgmPlayBass(ctx, dest, bass[bar], t, d * 7.5, 0.13, 'sine');
+                        }
+                        if (beat === 4) {
+                            bgmPlayEpiano(ctx, dest, chords[bar].slice(0, 3), t, d * 3.8, 0.048);
+                        }
+                        if (droplets[step]) {
+                            bgmPlayMusicBox(ctx, dest, droplets[step], t, d * 3.2, 0.075);
+                        }
+                    }
+                };
+            })(),
+
+            // 8. 두근두근 긴장 업비트 (퀴즈쇼·결승전·라스트원 임박 서스펜스)
+            tension: (() => {
+                const chords = [
+                    ['D3','F3','A3'], ['D3','F3','A3'],
+                    ['Bb2','D3','F3'], ['Bb2','D3','F3'],
+                    ['G2','Bb2','D3'], ['G2','Bb2','D3'],
+                    ['A2','C#3','E3'], ['A2','C#3','E3','G3']
+                ];
+                const bass = ['D2','D2','Bb1','Bb1','G1','G1','A1','A1'];
+                const pulse = ['D4','F4','A4','F4','D4','F4','A4','G4'];
+                const motifs = [
+                    0,0,'A4',0,0,0,'Bb4',0,
+                    'A4',0,0,0,'F4',0,0,0,
+                    0,0,'Bb4',0,0,0,'C5',0,
+                    'D5',0,0,0,'Bb4',0,0,0,
+                    0,0,'G4',0,0,0,'A4',0,
+                    'Bb4',0,0,0,'D5',0,0,0,
+                    'C#5',0,'E5',0,'A5',0,'G5',0,
+                    'F5',0,'E5',0,'C#5',0,'A4',0
+                ];
+                return {
+                    bpm: 118,
+                    stepsPerBeat: 2,
+                    totalSteps: 64,
+                    filterFreq: 4600,
+                    scheduleStep(step, t, d, ctx, dest) {
+                        const bar = Math.floor(step / 8);
+                        const beat = step % 8;
+                        // 심장박동 킥 + 째깍째깍 시계 하이햇
+                        if (beat === 0 || beat === 3 || beat === 4) {
+                            bgmPlayKick(ctx, dest, t, beat === 0 ? 0.21 : 0.14);
+                        }
+                        bgmPlayHat(ctx, dest, t, beat % 2 === 0 ? 0.048 : 0.028, 7600, 0.032);
+                        if (beat === 6) bgmPlaySnare(ctx, dest, t, 0.055);
+                        // 펄스 베이스 + 미스터리 오스티나토
+                        if (beat % 2 === 0) {
+                            bgmPlayBass(ctx, dest, bass[bar], t, d * 1.3, 0.16, 'sawtooth');
+                        }
+                        if (beat === 0) {
+                            bgmPlayPad(ctx, dest, chords[bar], t, d * 7.8, 0.055, 'triangle');
+                        }
+                        bgmPlayPluck(ctx, dest, pulse[beat], t, d * 0.65, 0.05);
+                        if (motifs[step]) {
+                            bgmPlayLead(ctx, dest, motifs[step], t, d * 1.5, 0.088, 'triangle', 2600);
+                        }
+                    }
+                };
+            })()
+        };
+
+        function resolveBgmTrackKey(trackSetting = state.bgmTrack) {
+            if (trackSetting === 'auto' || !BGM_SONGS[trackSetting]) {
+                const t = state.theme || 'christmas';
+                return BGM_SONGS[t] ? t : 'christmas';
+            }
+            return trackSetting;
+        }
+
+        function getBgmTrackMeta(key) {
+            return BGM_TRACK_LIST.find(item => item.key === key) || BGM_TRACK_LIST[0];
+        }
+
+        function stopBgmLoop() {
+            if (bgmTimerId !== null) {
+                clearInterval(bgmTimerId);
+                bgmTimerId = null;
+            }
+            bgmIsRunning = false;
+            bgmPreviewMode = false;
+            bgmActiveNodes.forEach(node => {
+                try { node.stop(); } catch (e) {}
+            });
+            bgmActiveNodes.clear();
+            updateBgmUI();
+        }
+
+        function getBgmTempoFactor() {
+            // 라스트원 임박(남은 5장 이하)일 때 미세하게 템포를 올려 피날레 몰입감 강화
+            const stats = calculateLiveStats();
+            if (state.lastOneEnabled && stats.remaining > 0 && stats.remaining <= 5 && !bgmPreviewMode) {
+                return 1.07;
+            }
+            return 1.0;
+        }
+
+        function startBgmLoop(explicitTrackKey = null, isPreview = false) {
+            const ctx = ensureAudioCtxRaw();
+            if (!ctx) return;
+            const graph = ensureAudioGraph(ctx);
+            if (!graph || !graph.bgmDest) return;
+
+            const trackKey = (explicitTrackKey && BGM_SONGS[explicitTrackKey])
+                ? explicitTrackKey
+                : resolveBgmTrackKey(state.bgmTrack);
+            const song = BGM_SONGS[trackKey];
+            if (!song) return;
+
+            // 이미 같은 곡이 정상 재생 중이면 중복 재시작 방지
+            if (bgmIsRunning && bgmActiveTrackKey === trackKey && bgmPreviewMode === isPreview) {
+                bgmMasterGain.gain.setTargetAtTime(getNormalizedBgmVolume() * 0.68, ctx.currentTime, 0.05);
+                updateBgmUI();
+                return;
+            }
+
+            stopBgmLoop();
+            bgmActiveTrackKey = trackKey;
+            bgmPreviewMode = isPreview;
+            bgmIsRunning = true;
+            bgmStepIndex = 0;
+
+            const effectiveVol = isPreview && getNormalizedBgmVolume() <= 0
+                ? 0.35
+                : getNormalizedBgmVolume();
+            bgmMasterGain.gain.cancelScheduledValues(ctx.currentTime);
+            bgmMasterGain.gain.setValueAtTime(effectiveVol * 0.68, ctx.currentTime);
+            bgmDuckGain.gain.setTargetAtTime(1.0, ctx.currentTime, 0.03);
+            if (bgmFilterNode) {
+                bgmFilterNode.frequency.setTargetAtTime(song.filterFreq || 5200, ctx.currentTime, 0.08);
+            }
+
+            bgmNextNoteTime = ctx.currentTime + 0.08;
+            const lookaheadSec = 0.14;
+
+            const scheduler = () => {
+                if (!bgmIsRunning || !audioCtx || document.hidden) return;
+                if (audioCtx.state === 'suspended') {
+                    bgmNextNoteTime = audioCtx.currentTime + 0.08;
+                    return;
+                }
+                const currentSong = BGM_SONGS[bgmActiveTrackKey];
+                if (!currentSong) return;
+
+                // 탭 복귀 등 지연으로 너무 과거로 밀렸다면 현재 시점으로 재동기화
+                if (bgmNextNoteTime < audioCtx.currentTime - 0.18) {
+                    bgmNextNoteTime = audioCtx.currentTime + 0.06;
+                }
+
+                const tempoFactor = getBgmTempoFactor();
+                const stepDur = (60 / (currentSong.bpm * tempoFactor)) / currentSong.stepsPerBeat;
+
+                while (bgmNextNoteTime < audioCtx.currentTime + lookaheadSec) {
+                    currentSong.scheduleStep(bgmStepIndex, bgmNextNoteTime, stepDur, audioCtx, bgmMasterGain);
+                    bgmNextNoteTime += stepDur;
+                    bgmStepIndex = (bgmStepIndex + 1) % currentSong.totalSteps;
+                }
+            };
+
+            scheduler();
+            bgmTimerId = setInterval(scheduler, 35);
+            updateBgmUI();
+        }
+
+        // 드럼롤 / 팡파르 재생 시 BGM을 부드럽게 낮췄다가 다시 복구
+        function duckBgm(factor = 0.16, holdMs = 1500) {
+            if (!audioCtx || !bgmDuckGain || !bgmIsRunning) return;
+            clearTimeout(bgmDuckRestoreTimer);
+            const now = audioCtx.currentTime;
+            bgmDuckGain.gain.cancelScheduledValues(now);
+            bgmDuckGain.gain.setTargetAtTime(Math.max(0, Math.min(1, factor)), now, 0.05);
+            if (holdMs > 0) {
+                bgmDuckRestoreTimer = setTimeout(() => {
+                    unduckBgm();
+                }, holdMs);
+            }
+        }
+
+        function unduckBgm() {
+            clearTimeout(bgmDuckRestoreTimer);
+            if (!audioCtx || !bgmDuckGain) return;
+            bgmDuckGain.gain.cancelScheduledValues(audioCtx.currentTime);
+            bgmDuckGain.gain.setTargetAtTime(1.0, audioCtx.currentTime, 0.25);
+        }
+
+        // 첫 사용자 조작 시 브라우저 오디오 정책 해제 및 BGM 자동 시작
+        function handleFirstAudioUnlock() {
+            if (bgmAudioUnlocked) return;
+            const ctx = ensureAudioCtxRaw();
+            if (!ctx) return;
+            bgmAudioUnlocked = true;
+            if (state.bgmEnabled && getNormalizedBgmVolume() > 0 && !bgmIsRunning) {
+                startBgmLoop(resolveBgmTrackKey(state.bgmTrack), false);
+            }
+            updateBgmUI();
+        }
+
+        function toggleBgm() {
+            state.bgmEnabled = !state.bgmEnabled;
+            bgmAudioUnlocked = true;
+            if (state.bgmEnabled) {
+                if (getNormalizedBgmVolume() <= 0) state.bgmVolume = 0.35;
+                startBgmLoop(resolveBgmTrackKey(state.bgmTrack), false);
+                const meta = getBgmTrackMeta(bgmActiveTrackKey);
+                showToast(`${meta.icon} BGM ON · ${meta.label}`, 2200);
+            } else {
+                stopBgmLoop();
+                showToast('🔇 BGM이 꺼졌습니다.', 1800);
+            }
+            renderBgmControlsUI();
+            saveState();
+        }
+
+        function handleBgmEnabledToggle(checked) {
+            state.bgmEnabled = Boolean(checked);
+            bgmAudioUnlocked = true;
+            if (state.bgmEnabled) {
+                if (getNormalizedBgmVolume() <= 0) state.bgmVolume = 0.35;
+                startBgmLoop(resolveBgmTrackKey(state.bgmTrack), false);
+            } else {
+                stopBgmLoop();
+            }
+            renderBgmControlsUI();
+            saveState();
+        }
+
+        function handleBgmVolumeInput(val) {
+            const num = Number(val);
+            if (!Number.isFinite(num)) return;
+            const clampedPct = Math.max(0, Math.min(100, Math.round(num)));
+            state.bgmVolume = clampedPct / 100;
+            const label = document.getElementById('settingBgmVolumeText');
+            if (label) label.textContent = `${clampedPct}%`;
+            if (audioCtx && bgmMasterGain) {
+                bgmMasterGain.gain.setTargetAtTime(state.bgmVolume * 0.68, audioCtx.currentTime, 0.02);
+            }
+            if (clampedPct > 0 && state.bgmEnabled && bgmAudioUnlocked && !bgmIsRunning) {
+                startBgmLoop(resolveBgmTrackKey(state.bgmTrack), false);
+            }
+            updateBgmUI();
+            saveState();
+        }
+
+        function selectBgmTrack(trackKey, fromSelect = false) {
+            if (!VALID_BGM_KEYS.has(trackKey)) return;
+            state.bgmTrack = trackKey;
+            bgmAudioUnlocked = true;
+            const resolved = resolveBgmTrackKey(trackKey);
+
+            // BGM이 켜져 있거나 미리듣기 중이면 즉시 새 곡으로 전환
+            if (state.bgmEnabled) {
+                startBgmLoop(resolved, false);
+            } else if (bgmPreviewMode) {
+                startBgmLoop(resolved, true);
+            }
+            if (!fromSelect) playClickSound();
+            renderBgmControlsUI();
+            saveState();
+            const meta = getBgmTrackMeta(trackKey === 'auto' ? 'auto' : resolved);
+            const activeMeta = getBgmTrackMeta(resolved);
+            showToast(trackKey === 'auto'
+                ? `🎨 BGM 테마 자동 연동 (${activeMeta.icon} ${activeMeta.label})`
+                : `${meta.icon} BGM 변경: ${meta.label}`, 2200);
+        }
+
+        function toggleBgmPreview() {
+            bgmAudioUnlocked = true;
+            if (bgmPreviewMode && bgmIsRunning) {
+                stopBgmLoop();
+                renderBgmControlsUI();
+                return;
+            }
+            if (state.bgmEnabled && bgmIsRunning) {
+                // 이미 정식 재생 중이면 현재 선택된 트랙을 처음부터 다시 재생
+                stopBgmLoop();
+                startBgmLoop(resolveBgmTrackKey(state.bgmTrack), false);
+                showToast('🎵 현재 선택된 BGM을 처음부터 재생합니다.');
+                renderBgmControlsUI();
+                return;
+            }
+            startBgmLoop(resolveBgmTrackKey(state.bgmTrack), true);
+            const meta = getBgmTrackMeta(bgmActiveTrackKey);
+            showToast(`🎧 미리듣기: ${meta.icon} ${meta.label} (설정 닫으면 정지)`, 2600);
+            renderBgmControlsUI();
+        }
+
+        function updateBgmUI() {
+            const btn = document.getElementById('bgmToggleBtn');
+            const icon = document.getElementById('bgmIcon');
+            const text = document.getElementById('bgmText');
+            const isPlaying = bgmIsRunning && !bgmPreviewMode && state.bgmEnabled && getNormalizedBgmVolume() > 0;
+            const isEnabled = state.bgmEnabled && getNormalizedBgmVolume() > 0;
+
+            if (icon) {
+                icon.textContent = isEnabled ? '🎵' : '🔇';
+                icon.className = isPlaying ? 'bgm-playing-icon' : '';
+            }
+            if (text) text.textContent = isEnabled ? 'BGM' : 'BGM끔';
+            if (btn) {
+                btn.className = isEnabled
+                    ? 'flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-pink-700/85 hover:bg-pink-600 border border-pink-300/45 text-xs sm:text-sm font-bold transition active:scale-95'
+                    : 'flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-white/10 text-xs sm:text-sm font-bold text-slate-300 transition active:scale-95';
+            }
+
+            const statusBadge = document.getElementById('settingBgmStatusBadge');
+            if (statusBadge) {
+                const resolvedMeta = getBgmTrackMeta(resolveBgmTrackKey(state.bgmTrack));
+                if (bgmPreviewMode && bgmIsRunning) {
+                    statusBadge.textContent = `미리듣기: ${resolvedMeta.icon} ${resolvedMeta.label}`;
+                    statusBadge.className = 'text-[11px] font-bold text-amber-200 bg-amber-500/20 border border-amber-400/45 px-2 py-0.5 rounded-full';
+                } else if (isPlaying) {
+                    statusBadge.textContent = `재생 중: ${resolvedMeta.icon} ${resolvedMeta.label}`;
+                    statusBadge.className = 'text-[11px] font-bold text-emerald-200 bg-emerald-500/20 border border-emerald-400/45 px-2 py-0.5 rounded-full';
+                } else if (state.bgmEnabled && getNormalizedBgmVolume() > 0) {
+                    statusBadge.textContent = `대기 중 · ${resolvedMeta.icon} ${resolvedMeta.label}`;
+                    statusBadge.className = 'text-[11px] font-bold text-pink-200 bg-pink-500/15 border border-pink-400/35 px-2 py-0.5 rounded-full';
+                } else {
+                    statusBadge.textContent = 'BGM 꺼짐';
+                    statusBadge.className = 'text-[11px] font-bold text-slate-400 bg-slate-900 border border-white/15 px-2 py-0.5 rounded-full';
+                }
+            }
+
+            const previewBtn = document.getElementById('bgmPreviewBtn');
+            if (previewBtn) {
+                if (bgmPreviewMode && bgmIsRunning) {
+                    previewBtn.textContent = '⏹ 미리듣기 정지';
+                } else if (isPlaying) {
+                    previewBtn.textContent = '↺ 처음부터 듣기';
+                } else {
+                    previewBtn.textContent = '▶ 미리듣기';
+                }
+            }
+        }
+
+        function renderBgmControlsUI() {
+            const enabledEl = document.getElementById('settingBgmEnabled');
+            if (enabledEl) enabledEl.checked = Boolean(state.bgmEnabled);
+
+            const volPct = Math.round(getNormalizedBgmVolume() * 100);
+            const volSlider = document.getElementById('settingBgmVolume');
+            const volText = document.getElementById('settingBgmVolumeText');
+            if (volSlider) volSlider.value = String(volPct);
+            if (volText) volText.textContent = `${volPct}%`;
+
+            const selectEl = document.getElementById('settingBgmTrack');
+            if (selectEl) selectEl.value = VALID_BGM_KEYS.has(state.bgmTrack) ? state.bgmTrack : 'auto';
+
+            const grid = document.getElementById('bgmTrackGrid');
+            if (grid) {
+                const resolvedAuto = resolveBgmTrackKey('auto');
+                grid.innerHTML = BGM_TRACK_LIST.map(track => {
+                    const active = state.bgmTrack === track.key;
+                    const desc = track.key === 'auto'
+                        ? `현재 테마: ${getBgmTrackMeta(resolvedAuto).label}`
+                        : track.desc;
+                    return `
+                        <button type="button" data-bgm-key="${track.key}" onclick="selectBgmTrack(this.dataset.bgmKey)"
+                            class="text-left p-2.5 rounded-xl border transition active:scale-[0.98] ${active
+                                ? 'bg-pink-500/20 border-2 border-pink-300 shadow-md shadow-pink-500/20'
+                                : 'bg-slate-950/65 border-white/10 hover:border-pink-300/45'}">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-xs font-black ${active ? 'text-pink-100' : 'text-white'} truncate">${track.icon} ${escapeHtml(track.label)}</span>
+                                ${active ? '<span class="shrink-0 w-2 h-2 rounded-full bg-pink-300"></span>' : ''}
+                            </div>
+                            <div class="text-[10px] ${active ? 'text-pink-200/90' : 'text-slate-400'} truncate mt-0.5">${escapeHtml(desc)}</div>
+                        </button>
+                    `;
+                }).join('');
+            }
+            updateBgmUI();
         }
 
         // 단일 톤 효과음 재생 유틸리티
@@ -2251,7 +3348,6 @@
             let prev = 0;
             for (let i = 0; i < len; i++) {
                 const white = Math.random() * 2 - 1;
-                // 살짝 거친 고역 질감과 간헐적 섬유 뜯김 스파이크를 섞어 종이 느낌 강화
                 const crackle = Math.random() < 0.032 ? (Math.random() < 0.5 ? -1 : 1) * (0.75 + Math.random() * 0.25) : 0;
                 const filtered = white * 0.72 - prev * 0.28;
                 prev = white;
@@ -2296,6 +3392,7 @@
             if (durSelect) {
                 durSelect.value = ['fast', 'normal', 'long'].includes(state.suspenseDuration) ? state.suspenseDuration : 'normal';
             }
+            renderBgmControlsUI();
         }
 
         function handleSoundVolumeInput(val) {
@@ -2399,7 +3496,6 @@
                 const src = ctx.createBufferSource();
                 src.buffer = buf;
 
-                // 종이가 갈라지는 본체("찌직-") 밴드패스 필터
                 const bp = ctx.createBiquadFilter();
                 bp.type = 'bandpass';
                 const startFreq = 1150 + progress * 1450 + (Math.random() - 0.5) * 320;
@@ -2407,7 +3503,6 @@
                 bp.frequency.exponentialRampToValueAtTime(startFreq * (1.22 + Math.random() * 0.25), now + dur);
                 bp.Q.setValueAtTime(1.6 + Math.random() * 1.1, now);
 
-                // 고역 사각거림("바스락") 하이패스 레이어
                 const hp = ctx.createBiquadFilter();
                 hp.type = 'highpass';
                 hp.frequency.setValueAtTime(2200 + progress * 900, now);
@@ -2429,7 +3524,6 @@
 
                 src.start(now, offset, dur + 0.01);
 
-                // 절취선 구멍이 톡톡 끊어지는 미세 크랙 펄스
                 if (Math.random() < 0.52) {
                     const popOsc = ctx.createOscillator();
                     const popGain = ctx.createGain();
@@ -2459,7 +3553,6 @@
             try {
                 const now = ctx.currentTime;
 
-                // 1) 연속적으로 쭉 갈라지는 본체("찌이이이익-")
                 const ripDur = 0.34;
                 const mainSrc = ctx.createBufferSource();
                 mainSrc.buffer = paperBuf;
@@ -2479,7 +3572,6 @@
                 mainGain.connect(dest);
                 mainSrc.start(now, Math.random() * 0.45, ripDur + 0.03);
 
-                // 2) 지그재그 종이 섬유가 연속으로 뜯기는 크랙클 버스트
                 const burstOffsets = [0.0, 0.042, 0.088, 0.132, 0.178, 0.222, 0.262];
                 burstOffsets.forEach((delay, idx) => {
                     const bDur = 0.034 + (idx % 2) * 0.012;
@@ -2498,7 +3590,6 @@
                     bSrc.start(now + delay, Math.random() * 0.7, bDur + 0.01);
                 });
 
-                // 3) 반쪽이 양옆으로 확 젖혀지는 마무리 스냅 팝("빡!")
                 const snapAt = now + 0.23;
                 const popOsc = ctx.createOscillator();
                 const popGain = ctx.createGain();
@@ -2531,6 +3622,7 @@
 
         function playRevealSound(isTop = false) {
             if (isTop) {
+                duckBgm(0.38, 850);
                 [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, i * 0.075, 0.34, 'triangle', 0.13));
             } else {
                 [523.25, 659.25, 783.99].forEach((f, i) => playTone(f, i * 0.06, 0.18, 'sine', 0.09));
@@ -2538,6 +3630,7 @@
         }
 
         function playGrandFanfareSound() {
+            duckBgm(0.18, 1750);
             const notes = [
                 [523.25, 0.00, 0.22], [659.25, 0.09, 0.22], [783.99, 0.18, 0.24],
                 [1046.5, 0.28, 0.45], [783.99, 0.46, 0.18], [1046.5, 0.58, 0.65],
@@ -2551,9 +3644,10 @@
             [587.33, 739.99, 880, 1174.66].forEach((f, i) => playTone(f, i * 0.055, 0.22, 'sine', 0.1));
         }
 
-        // 두구두구 스네어 드럼롤 (노트북/스마트폰 소형 스피커에서도 또렷하고 크게 들리도록 보강)
+        // 두구두구 스네어 드럼롤
         function playDrumRollSound(durationMs = 1800) {
             stopDrumRollSound();
+            duckBgm(0.12, durationMs + 300);
             const ctx = ensureAudioCtx();
             const dest = getAudioDestination(ctx);
             const whiteBuf = getWhiteNoiseBuffer(ctx);
@@ -2582,7 +3676,6 @@
                 const handFactor = isAccent ? 1.0 : 0.84;
 
                 try {
-                    // 1) 스네어 가죽 타격 바디 (중저역 280→115Hz 피치 드롭으로 펀치감 및 스피커 명료도 확보)
                     const bodyOsc = ctx.createOscillator();
                     const bodyGain = ctx.createGain();
                     bodyOsc.type = 'triangle';
@@ -2599,7 +3692,6 @@
                     bodyOsc.stop(hitTime + 0.08);
                     trackNode({ osc: bodyOsc, gain: bodyGain }, bodyOsc);
 
-                    // 2) 스네어 와이어 노이즈 ("타라라라/두구두구" 선명한 음량 핵심)
                     const snareSrc = ctx.createBufferSource();
                     snareSrc.buffer = whiteBuf;
                     const bp = ctx.createBiquadFilter();
@@ -2617,7 +3709,6 @@
                     snareSrc.start(hitTime, Math.random() * 0.7, 0.08);
                     trackNode({ src: snareSrc, gain: snareGain }, snareSrc);
 
-                    // 3) 강세 타격 어택 클릭 (작은 기기에서도 타격 리듬을 또렷하게 전달)
                     if (isAccent) {
                         const clickOsc = ctx.createOscillator();
                         const clickGain = ctx.createGain();
@@ -2635,12 +3726,10 @@
                     }
                 } catch (e) {}
 
-                // 초반에는 여유 있게, 끝으로 갈수록 점점 빠르게 조여가는 가속 드럼롤
                 t += Math.max(0.044, 0.082 - progress * 0.036);
                 step++;
             }
 
-            // 마지막 피날레 임팩트 ("둥-! 탁!")
             try {
                 const finaleTime = baseTime + endAt;
                 const kickOsc = ctx.createOscillator();
@@ -2786,6 +3875,7 @@
             unrevealedBatchUids.clear();
             pendingSoldOutRanks = [];
             stopDrumRollSound();
+            unduckBgm();
         }
 
         function generateTickets() {
@@ -2967,6 +4057,7 @@
         function renderAll() {
             applyTheme(state.theme || 'christmas');
             updateSoundUI();
+            updateBgmUI();
             renderHeaderAndStatus();
             renderTicketGrid();
             renderPrizeStatusPanel();
@@ -3024,7 +4115,6 @@
                 completeBanner.classList.toggle('hidden', !stats.roundFinished);
             }
 
-            // 미니 현황 바: 실시간 상위권 확률 칩 + 각 등급 수량 칩 (개봉 완료 기준)
             const miniBar = document.getElementById('miniStatusBar');
             if (miniBar) {
                 const oddsChipClass = stats.remaining === 0
@@ -3362,6 +4452,7 @@
                 clearTimeout(suspenseTimer);
                 suspenseTimer = setTimeout(() => {
                     stopDrumRollSound();
+                    unduckBgm();
                     overlay.classList.add('hidden');
                     suspenseResolve = null;
                     resolve();
@@ -3371,6 +4462,7 @@
 
         function skipSuspense() {
             stopDrumRollSound();
+            unduckBgm();
             document.getElementById('suspenseOverlay').classList.add('hidden');
             clearTimeout(suspenseTimer);
             if (suspenseResolve) {
@@ -3382,7 +4474,6 @@
 
         function startDraw() {
             if (isSweeping) return;
-            // 선택한 번호 배지(1, 2, 3...) 순서대로 개봉되도록 정렬
             pendingJackpotText = '';
             const order = reconcileSelectionOrder();
             const ticketById = new Map(state.tickets.map(t => [t.id, t]));
@@ -3472,6 +4563,7 @@
                 return;
             }
             stopDrumRollSound();
+            unduckBgm();
             playClickSound();
             if (tearAbortController) {
                 tearAbortController.abort();
@@ -3525,7 +4617,6 @@
             const isGrandPrize = item.rank === 'A' || Boolean(item.isLastOneCard);
             openedCardIndices.add(currentResultIndex);
 
-            // 이 카드가 실제로 찢어진 순간에 보드/수량/전광판 반영 (스포일러 방지)
             if (!item.isLastOneCard && item.id >= 0) {
                 unrevealedBatchTicketIds.delete(item.id);
             }
@@ -3545,7 +4636,6 @@
                 state.roundCompleted = true;
             }
 
-            // 방금 개봉한 등급이 이 카드로 품절된 경우에만 전광판 & 토스트 노출
             if (!item.isLastOneCard && pendingSoldOutRanks.includes(item.rank)) {
                 const effectiveLeft = state.tickets.filter(t => !isEffectivelyOpened(t) && t.rank === item.rank).length;
                 if (effectiveLeft === 0) {
@@ -3573,7 +4663,6 @@
             }
             if (item.hasBonus) setTimeout(() => playBonusSound(), 350);
 
-            // 실제 개봉 순간에만 최근 대박 라이브 티커 갱신 (스포일러 방지)
             if (isGrandPrize || item.isTop) {
                 const msg = item.isLastOneCard
                     ? (lastDrawParticipant
@@ -3943,7 +5032,6 @@
             startConfettiLoop();
         }
 
-        // 지그재그 종이 쪼가리 파티클 방출
         function emitPaperShreds(x, y, count = 3) {
             const themeKey = THEMES[state.theme] ? state.theme : 'christmas';
             const colors = ['#fffdf5', '#f8fafc', ...THEMES[themeKey].sparkColors];
@@ -3987,7 +5075,6 @@
                 startY = getClientY(e);
                 lastProgress = 0;
                 lastMoveTime = performance.now();
-                // 모바일·사파리에서 첫 드래그부터 종이 찢기 효과음이 즉시 나도록 오디오 활성화
                 ensureAudioCtx();
             };
             const moveDrag = (e) => {
@@ -4066,7 +5153,6 @@
         function openPackEl(packEl, onOpened) {
             if (!packEl || packEl.dataset.opened === 'true') return;
             packEl.dataset.opened = 'true';
-            // 드래그 중 적용된 inline transform을 해제해야 .opened CSS 전환 애니메이션이 끝까지 펼쳐짐
             const leftHalf = packEl.querySelector('.tear-half-left');
             const rightHalf = packEl.querySelector('.tear-half-right');
             const hintPill = packEl.querySelector('.tear-hint-shimmer-v');
@@ -4100,6 +5186,7 @@
 
         function closeResultModal() {
             stopDrumRollSound();
+            unduckBgm();
             if (isReviewMode) {
                 if (tearAbortController) {
                     tearAbortController.abort();
@@ -4515,7 +5602,6 @@
             ctx.restore();
         }
 
-        // 결과 카드용 미세 종이 그레인(노이즈) 패턴 캐시
         function getPaperGrainCanvas() {
             if (paperGrainCanvas) return paperGrainCanvas;
             const c = document.createElement('canvas');
@@ -4766,7 +5852,6 @@
                 ctx.font = 'bold 26px "Noto Sans KR", sans-serif';
                 ctx.fillText(item.name, 168, y + 66, nameMaxWidth);
 
-                // A상 메달과 보너스 '한 번 더!' 배지 조건을 분리해 동시 당첨 시 모두 표시
                 if (isGrandRank) {
                     drawMedalBadge(ctx, width - 114, y + 35, 21, 'GRAND');
                 }
@@ -4964,7 +6049,6 @@
         }
 
         function openSettingsModal() {
-            // 진행판 유지 저장 시 등급명 변경 및 삭제 여부를 정확히 추적하기 위해 원래 인덱스 보관
             tempPrizes = state.prizes.map((p, idx) => ({ ...p, origIndex: idx }));
             document.getElementById('settingTotalTickets').value = state.totalTickets;
             document.getElementById('settingLastOneEnabled').checked = state.lastOneEnabled;
@@ -4978,6 +6062,9 @@
             document.getElementById('settingsModal').classList.remove('hidden');
         }
         function closeSettingsModal() {
+            if (bgmPreviewMode) {
+                stopBgmLoop();
+            }
             document.getElementById('settingsModal').classList.add('hidden');
         }
 
@@ -5231,7 +6318,6 @@
             showToast(`${tempPrizes[lastIdx].rank || '마지막'}상 수량을 ${newLastCount}장으로 맞췄습니다.`);
         }
 
-        // 설정 모달 입력값 공통 검증 및 정규화 (진행판 유지 / 새 판 시작 공용)
         function readAndValidateSettingsForm() {
             const totalInput = Math.max(1, Math.min(200, Number(document.getElementById('settingTotalTickets').value) || 40));
             const pinEnabled = document.getElementById('settingPinEnabled').checked;
@@ -5239,7 +6325,6 @@
             const pinRaw = (pinInputEl?.value || '').trim();
             const pinDigits = pinRaw.replace(/\D/g, '').slice(0, 4);
 
-            // PIN 4자리 미만 입력 시 무통보 '1234' 변경 방지 및 명확한 경고
             if (pinEnabled && pinDigits.length !== 4) {
                 showToast('⚠️ 관리자 잠금을 사용하려면 숫자 4자리 PIN 번호를 입력해주세요.', 3200);
                 pinInputEl?.focus();
@@ -5272,11 +6357,18 @@
                 return null;
             }
 
-            // 볼륨 0% 및 페이크 확률 0%가 기본값으로 덮어쓰이지 않도록 엄격 검사
             const rawVol = document.getElementById('settingSoundVolume')?.value;
             const soundVolume = (rawVol !== '' && rawVol != null && Number.isFinite(Number(rawVol)))
                 ? Math.max(0, Math.min(1, Number(rawVol) / 100))
                 : getNormalizedSoundVolume();
+
+            const bgmEnabled = Boolean(document.getElementById('settingBgmEnabled')?.checked);
+            const rawBgmVol = document.getElementById('settingBgmVolume')?.value;
+            const bgmVolume = (rawBgmVol !== '' && rawBgmVol != null && Number.isFinite(Number(rawBgmVol)))
+                ? Math.max(0, Math.min(1, Number(rawBgmVol) / 100))
+                : getNormalizedBgmVolume();
+            const rawBgmTrack = document.getElementById('settingBgmTrack')?.value;
+            const bgmTrack = VALID_BGM_KEYS.has(rawBgmTrack) ? rawBgmTrack : (state.bgmTrack || 'auto');
 
             const rawFake = document.getElementById('settingFakeSuspenseRate')?.value;
             const fakeSuspenseRate = (rawFake !== '' && rawFake != null && Number.isFinite(Number(rawFake)))
@@ -5296,12 +6388,14 @@
                 pinEnabled,
                 pinCode: pinDigits.length === 4 ? pinDigits : (state.pinCode || '1234'),
                 soundVolume,
+                bgmEnabled,
+                bgmVolume,
+                bgmTrack,
                 fakeSuspenseRate,
                 suspenseDuration
             };
         }
 
-        // 진행 중인 쿠지판을 유지한 채 환경설정과 상품 문구·색상·상위권 연출 정보만 저장
         function saveSettingsKeepProgress() {
             const form = readAndValidateSettingsForm();
             if (!form) return;
@@ -5315,7 +6409,6 @@
                 newRankCounts.set(item.prize.rank, (newRankCounts.get(item.prize.rank) || 0) + 1);
             });
 
-            // 기존 보드의 각 행과 편집된 행을 origIndex 기준으로 매칭
             const matchedByOrigIndex = new Map();
             form.cleanedPrizes.forEach(item => {
                 if (item.origIndex >= 0 && item.origIndex < oldPrizes.length) {
@@ -5334,12 +6427,14 @@
             const hadOldRankConflict = [...oldRankCounts.values()].some(c => c > 1);
             const hasNewRankConflict = [...newRankCounts.values()].some(c => c > 1);
 
-            // 1) 공통 환경설정 즉시 적용
             state.lastOneEnabled = form.lastOneEnabled;
             state.lastOneName = form.lastOneName;
             state.pinEnabled = form.pinEnabled;
             state.pinCode = form.pinCode;
             state.soundVolume = form.soundVolume;
+            state.bgmEnabled = form.bgmEnabled;
+            state.bgmVolume = form.bgmVolume;
+            state.bgmTrack = form.bgmTrack;
             state.fakeSuspenseRate = form.fakeSuspenseRate;
             state.suspenseDuration = form.suspenseDuration;
 
@@ -5352,16 +6447,13 @@
                 state.roundCompleted = true;
             }
 
-            // 2) 상품 정보(문구·색상·상위권·등급명) 동기화
             if (!hasBoardStructureChange && !hasNewRankConflict && !hadOldRankConflict) {
-                // 단일 패스 매핑으로 A↔B 상호 등급명 변경 시에도 충돌 없이 반영
                 const rankUpdateMap = new Map();
                 state.prizes = oldPrizes.map((ep, idx) => {
                     const np = matchedByOrigIndex.get(idx);
                     rankUpdateMap.set(ep.rank, np);
                     return { ...np };
                 });
-
                 state.tickets.forEach(t => {
                     const updated = rankUpdateMap.get(t.rank);
                     if (updated) {
@@ -5381,30 +6473,20 @@
                         r.isTop = updated.isTop;
                     }
                 });
-
                 if (adminMapFilter.startsWith('rank:')) {
                     const prevRank = adminMapFilter.slice(5);
                     const updated = rankUpdateMap.get(prevRank);
                     adminMapFilter = updated ? `rank:${updated.rank}` : 'all';
                 }
             } else {
-                // 수량·구성 변경 또는 중복 등급이 있는 경우 진행판 수량과 등급 문자는 안전하게 유지
                 const metaMap = new Map();
                 state.prizes = oldPrizes.map((ep, idx) => {
                     const np = matchedByOrigIndex.get(idx);
                     if (!np) return ep;
-                    const updatedPrize = {
-                        ...ep,
-                        name: np.name,
-                        color: np.color,
-                        isTop: np.isTop
-                    };
-                    if (oldRankCounts.get(ep.rank) === 1) {
-                        metaMap.set(ep.rank, updatedPrize);
-                    }
+                    const updatedPrize = { ...ep, name: np.name, color: np.color, isTop: np.isTop };
+                    if (oldRankCounts.get(ep.rank) === 1) metaMap.set(ep.rank, updatedPrize);
                     return updatedPrize;
                 });
-
                 state.tickets.forEach(t => {
                     const updated = metaMap.get(t.rank);
                     if (updated) {
@@ -5426,6 +6508,11 @@
 
             if (audioCtx && audioMasterGain) {
                 audioMasterGain.gain.setTargetAtTime(state.soundVolume, audioCtx.currentTime, 0.015);
+            }
+            if (state.bgmEnabled && bgmAudioUnlocked && state.bgmVolume > 0) {
+                startBgmLoop(resolveBgmTrackKey(state.bgmTrack), false);
+            } else {
+                stopBgmLoop();
             }
 
             playClickSound();
@@ -5453,11 +6540,19 @@
             state.pinEnabled = form.pinEnabled;
             state.pinCode = form.pinCode;
             state.soundVolume = form.soundVolume;
+            state.bgmEnabled = form.bgmEnabled;
+            state.bgmVolume = form.bgmVolume;
+            state.bgmTrack = form.bgmTrack;
             state.fakeSuspenseRate = form.fakeSuspenseRate;
             state.suspenseDuration = form.suspenseDuration;
 
             if (audioCtx && audioMasterGain) {
                 audioMasterGain.gain.setTargetAtTime(state.soundVolume, audioCtx.currentTime, 0.015);
+            }
+            if (state.bgmEnabled && bgmAudioUnlocked && state.bgmVolume > 0) {
+                startBgmLoop(resolveBgmTrackKey(state.bgmTrack), false);
+            } else {
+                stopBgmLoop();
             }
 
             lastDrawResults = [];
@@ -5477,9 +6572,10 @@
 
         function exportSettingsJSON() {
             const rawVol = document.getElementById('settingSoundVolume')?.value;
+            const rawBgmVol = document.getElementById('settingBgmVolume')?.value;
             const rawFake = document.getElementById('settingFakeSuspenseRate')?.value;
             const payload = {
-                version: 1, theme: state.theme || 'christmas',
+                version: 2, theme: state.theme || 'christmas',
                 totalTickets: Math.max(1, Number(document.getElementById('settingTotalTickets').value) || state.totalTickets),
                 prizes: tempPrizes.map(({ origIndex, ...rest }) => rest),
                 lastOneEnabled: document.getElementById('settingLastOneEnabled').checked,
@@ -5487,6 +6583,9 @@
                 pinEnabled: document.getElementById('settingPinEnabled').checked,
                 pinCode: document.getElementById('settingPinCode').value.replace(/\D/g, '').slice(0, 4) || state.pinCode || '1234',
                 soundVolume: (rawVol !== '' && rawVol != null && Number.isFinite(Number(rawVol))) ? Math.max(0, Math.min(1, Number(rawVol) / 100)) : getNormalizedSoundVolume(),
+                bgmEnabled: Boolean(document.getElementById('settingBgmEnabled')?.checked),
+                bgmTrack: VALID_BGM_KEYS.has(document.getElementById('settingBgmTrack')?.value) ? document.getElementById('settingBgmTrack').value : (state.bgmTrack || 'auto'),
+                bgmVolume: (rawBgmVol !== '' && rawBgmVol != null && Number.isFinite(Number(rawBgmVol))) ? Math.max(0, Math.min(1, Number(rawBgmVol) / 100)) : getNormalizedBgmVolume(),
                 fakeSuspenseRate: (rawFake !== '' && rawFake != null && Number.isFinite(Number(rawFake))) ? Math.max(0, Math.min(1, Number(rawFake))) : getNormalizedFakeSuspenseRate(),
                 suspenseDuration: document.getElementById('settingSuspenseDuration')?.value || state.suspenseDuration || 'normal'
             };
@@ -5524,6 +6623,11 @@
                     if (typeof data.soundVolume === 'number' && Number.isFinite(data.soundVolume)) {
                         state.soundVolume = Math.max(0, Math.min(1, data.soundVolume));
                     }
+                    if (typeof data.bgmEnabled === 'boolean') state.bgmEnabled = data.bgmEnabled;
+                    if (VALID_BGM_KEYS.has(data.bgmTrack)) state.bgmTrack = data.bgmTrack;
+                    if (typeof data.bgmVolume === 'number' && Number.isFinite(data.bgmVolume)) {
+                        state.bgmVolume = Math.max(0, Math.min(1, data.bgmVolume));
+                    }
                     if (typeof data.fakeSuspenseRate === 'number' && Number.isFinite(data.fakeSuspenseRate)) {
                         state.fakeSuspenseRate = Math.max(0, Math.min(1, data.fakeSuspenseRate));
                     }
@@ -5532,11 +6636,16 @@
                     }
                     syncSoundSuspenseControls();
                     updateSoundUI();
+                    if (state.bgmEnabled && bgmAudioUnlocked && state.bgmVolume > 0) {
+                        startBgmLoop(resolveBgmTrackKey(state.bgmTrack), false);
+                    } else {
+                        stopBgmLoop();
+                    }
                     saveState();
                     if (data.theme && THEMES[data.theme]) selectTheme(data.theme);
                     renderPrizeEditor();
                     updateSumComparison();
-                    showToast('📂 설정을 불러왔습니다! 하단의 [저장 및 새로 시작]을 눌러주세요.');
+                    showToast('📂 설정을 불러왔습니다! 하단의 [저장 및 새로 시작] 또는 [저장 (진행판 유지)]를 눌러주세요.');
                 } catch (err) {
                     showToast('❌ 설정 파일을 읽는 중 오류가 발생했습니다.');
                 }
@@ -5773,9 +6882,24 @@
         }
 
         // ============================================================
-        // 11. 키보드 단축키 지원 (PIN 숫자키/백스페이스 & 인앱 확인 모달 포함)
+        // 11. 키보드 단축키 & 브라우저 탭 가시성 / 첫 터치 오디오 언락
         // ============================================================
+        document.addEventListener('pointerdown', handleFirstAudioUnlock, { passive: true });
+        document.addEventListener('touchstart', handleFirstAudioUnlock, { passive: true });
+        document.addEventListener('visibilitychange', () => {
+            if (!audioCtx) return;
+            if (document.hidden) {
+                if (bgmIsRunning) bgmNextNoteTime = audioCtx.currentTime + 0.1;
+            } else {
+                if (audioCtx.state === 'suspended' && bgmAudioUnlocked && (state.bgmEnabled || bgmPreviewMode)) {
+                    audioCtx.resume().catch(() => {});
+                }
+                if (bgmIsRunning) bgmNextNoteTime = audioCtx.currentTime + 0.08;
+            }
+        });
+
         document.addEventListener('keydown', (e) => {
+            handleFirstAudioUnlock();
             const tag = (document.activeElement?.tagName || '').toUpperCase();
             const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
 
@@ -5823,6 +6947,13 @@
             }
 
             if (isTyping) return;
+
+            // M 키: 언제든 BGM 빠르게 On/Off 토글
+            if (e.key === 'm' || e.key === 'M') {
+                e.preventDefault();
+                toggleBgm();
+                return;
+            }
 
             const blockingModalOpen = !document.getElementById('settingsModal').classList.contains('hidden')
                 || !document.getElementById('adminMapModal').classList.contains('hidden')
