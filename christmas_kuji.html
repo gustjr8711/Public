@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" id="metaThemeColor" content="#162e23">
     <title>크리스마스 연말파티 쿠지</title>
-    <link rel="icon" id="appFavicon" type="image/png" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%239b111e'/%3E%3Crect x='10' y='19' width='44' height='26' rx='6' fill='%23fff8e7' stroke='%23ffd700' stroke-width='2'/%3E%3Ctext x='32' y='37' text-anchor='middle' font-size='14' font-weight='900' fill='%23b45309' font-family='sans-serif'%3EKUJI%3C/text%3E%3C/svg%3E">
+    <link rel="icon" id="appFavicon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%239b111e'/%3E%3Crect x='10' y='19' width='44' height='26' rx='6' fill='%23fff8e7' stroke='%23ffd700' stroke-width='2'/%3E%3Ctext x='32' y='37' text-anchor='middle' font-size='14' font-weight='900' fill='%23b45309' font-family='sans-serif'%3EKUJI%3C/text%3E%3C/svg%3E">
     <link rel="apple-touch-icon" id="appAppleTouchIcon" sizes="180x180" href="">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -287,6 +287,7 @@
         .tear-half-left, .tear-half-right {
             position: absolute;
             inset: 0;
+            z-index: 3;
             transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
             will-change: transform, opacity;
             pointer-events: none;
@@ -322,11 +323,89 @@
             pointer-events: none;
             transition: opacity 0.25s ease;
         }
+        .tear-seam-wrap {
+            z-index: 5;
+        }
+        .tear-hint-shimmer-v {
+            transition: opacity 0.16s ease;
+        }
+        /* 미개봉 중 틈 사이로 결과가 비치지 않도록 실제 결과 카드는 완전히 숨김 */
         .tear-pack-inner {
-            transform: scale(0.86);
-            opacity: 0.35;
-            transition: transform 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.45s ease;
+            z-index: 1;
+            transform: scale(0.84);
+            opacity: 0;
+            visibility: hidden;
+            filter: blur(16px);
+            transition: transform 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.34s ease 0.08s, filter 0.38s ease 0.08s, visibility 0s linear 0.38s;
             overflow: hidden;
+        }
+        .tear-pack.opened .tear-pack-inner {
+            transform: scale(1);
+            opacity: 1;
+            visibility: visible;
+            filter: blur(0);
+            transition: transform 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.34s ease 0.08s, filter 0.38s ease 0.08s, visibility 0s linear 0s;
+        }
+        /* 모든 등급·보너스 공통으로 쓰는 불투명 미스터리 속지 (스포일러 완벽 차단) */
+        .tear-mystery-veil {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+            background:
+                radial-gradient(circle at 50% 42%, rgba(253, 224, 71, 0.16) 0%, rgba(253, 224, 71, 0.04) 30%, transparent 58%),
+                repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0px, rgba(255, 255, 255, 0.03) 2px, transparent 2px, transparent 14px),
+                radial-gradient(circle at 50% 45%, #242138 0%, #111324 58%, #070912 100%);
+            transition: opacity 0.22s ease, transform 0.28s ease, visibility 0s linear 0.22s;
+        }
+        .tear-pack.opened .tear-mystery-veil {
+            opacity: 0;
+            transform: scale(1.06);
+            visibility: hidden;
+        }
+        @keyframes mysteryPulse {
+            0%, 100% { opacity: 0.48; text-shadow: 0 0 12px rgba(253, 224, 71, 0.35); }
+            50% { opacity: 0.88; text-shadow: 0 0 26px rgba(253, 224, 71, 0.72); }
+        }
+        .tear-mystery-mark {
+            font-family: "Outfit", "Noto Sans KR", sans-serif;
+            font-size: 4.75rem;
+            font-weight: 900;
+            line-height: 1;
+            color: rgba(254, 240, 138, 0.82);
+            animation: mysteryPulse 1.8s ease-in-out infinite;
+            transition: transform 0.12s ease-out;
+        }
+        .tear-mystery-caption {
+            font-family: "Outfit", "Noto Sans KR", sans-serif;
+            font-size: 0.65rem;
+            font-weight: 900;
+            letter-spacing: 0.34em;
+            color: rgba(254, 240, 138, 0.55);
+            padding-left: 0.34em;
+        }
+        body.theme-chiikawa .tear-mystery-veil {
+            background:
+                radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.42) 0%, rgba(249, 168, 212, 0.18) 34%, transparent 62%),
+                repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0px, rgba(255, 255, 255, 0.09) 2px, transparent 2px, transparent 14px),
+                radial-gradient(circle at 50% 45%, #fbcfe8 0%, #e0f2fe 58%, #fef3c7 100%);
+        }
+        body.theme-chiikawa .tear-mystery-mark {
+            color: rgba(157, 23, 77, 0.72);
+            text-shadow: 0 0 18px rgba(255, 255, 255, 0.9);
+            animation-name: none;
+            opacity: 0.82;
+        }
+        body.theme-chiikawa .tear-mystery-caption {
+            color: rgba(131, 24, 67, 0.62);
         }
         .tear-pack.opened .tear-pack-inner {
             transform: scale(1);
@@ -1291,7 +1370,7 @@
                 <!-- 3. 위치 섞기 & 초기화 & 관리자 배치표 -->
                 <div class="bg-slate-800/50 rounded-2xl p-4 border border-white/10">
                     <label class="block text-sm font-black text-amber-300 mb-2">3. 위치 섞기 & 초기화</label>
-                    <p class="text-xs text-slate-400 mb-3">상품 구성을 변경하고 '저장 및 새로 시작'을 누르면 전체가 초기화되며 랜덤 배치됩니다.</p>
+                    <p class="text-xs text-slate-400 mb-3">상품 수량·구성을 변경해 적용하려면 <strong>'저장 및 새로 시작'</strong>을, 진행판을 유지하며 문구·PIN·라스트원 등만 저장하려면 <strong>'저장 (진행판 유지)'</strong>를 눌러주세요.</p>
                     <div class="flex flex-wrap gap-2">
                         <button onclick="shuffleUnopened(true); closeSettingsModal();" class="flex-1 min-w-[160px] py-2.5 px-3 rounded-xl bg-indigo-600/80 hover:bg-indigo-500 text-xs sm:text-sm font-bold transition">
                             🔀 안 뽑힌 쿠폰만 위치 섞기
@@ -1414,9 +1493,10 @@
             </div>
 
             <!-- 하단 고정 저장 버튼 바 -->
-            <div class="flex items-center justify-end gap-2 px-5 py-3.5 border-t border-white/10 bg-slate-950/85 backdrop-blur-md">
-                <button onclick="closeSettingsModal()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition active:scale-95">닫기</button>
-                <button onclick="saveSettingsAndReset()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm shadow-lg transition active:scale-95">저장 및 새로 시작</button>
+            <div class="flex flex-wrap items-center justify-end gap-2 px-4 sm:px-5 py-3.5 border-t border-white/10 bg-slate-950/85 backdrop-blur-md">
+                <button type="button" onclick="closeSettingsModal()" class="px-4 sm:px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm transition active:scale-95">닫기</button>
+                <button type="button" onclick="saveSettingsKeepProgress()" class="px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg transition active:scale-95" title="현재 뽑기 진행 상태는 그대로 두고 설정·상품 문구만 저장합니다">저장 (진행판 유지)</button>
+                <button type="button" onclick="saveSettingsAndReset()" class="px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg transition active:scale-95" title="변경한 수량·상품 구성을 적용하고 새 쿠지판을 시작합니다">저장 및 새로 시작</button>
             </div>
         </div>
     </div>
@@ -1667,6 +1747,9 @@
         let audioCtx = null;
         let audioMasterGain = null;
         let audioCompressor = null;
+        let cachedWhiteNoiseBuffer = null;
+        let cachedPaperNoiseBuffer = null;
+        let lastRipSoundAt = 0;
         let activeDrumRollNodes = [];
         let toastTimer = null;
         let tearAbortController = null;
@@ -1984,7 +2067,10 @@
                 if (metaTheme) metaTheme.setAttribute('content', pal.meta);
 
                 const favicon = document.getElementById('appFavicon');
-                if (favicon) favicon.setAttribute('href', buildKujiAppIconDataUrl(validKey, 192));
+                if (favicon) {
+                    favicon.setAttribute('type', 'image/png');
+                    favicon.setAttribute('href', buildKujiAppIconDataUrl(validKey, 192));
+                }
 
                 const appleIcon = document.getElementById('appAppleTouchIcon');
                 if (appleIcon) appleIcon.setAttribute('href', buildKujiAppIconDataUrl(validKey, 180));
@@ -2092,35 +2178,42 @@
         // 컴프레서를 거쳐 소리 찢어짐 없이 전체 출력 음량을 확보하는 마스터 노드
         function getAudioDestination(ctx) {
             if (!ctx) return null;
-            if (!audioCompressor || !audioMasterGain) {
-                audioMasterGain = ctx.createGain();
-                audioCompressor = ctx.createDynamicsCompressor();
-                audioCompressor.threshold.setValueAtTime(-16, ctx.currentTime);
-                audioCompressor.knee.setValueAtTime(18, ctx.currentTime);
-                audioCompressor.ratio.setValueAtTime(6, ctx.currentTime);
-                audioCompressor.attack.setValueAtTime(0.004, ctx.currentTime);
-                audioCompressor.release.setValueAtTime(0.16, ctx.currentTime);
-                audioMasterGain.connect(audioCompressor);
-                audioCompressor.connect(ctx.destination);
+            if (!audioCompressor || !audioMasterGain || audioCompressor.context !== ctx) {
+                try {
+                    audioCompressor = ctx.createDynamicsCompressor();
+                    audioCompressor.threshold.setValueAtTime(-16, ctx.currentTime);
+                    audioCompressor.knee.setValueAtTime(18, ctx.currentTime);
+                    audioCompressor.ratio.setValueAtTime(6, ctx.currentTime);
+                    audioCompressor.attack.setValueAtTime(0.004, ctx.currentTime);
+                    audioCompressor.release.setValueAtTime(0.14, ctx.currentTime);
+
+                    audioMasterGain = ctx.createGain();
+                    audioMasterGain.gain.setValueAtTime(getNormalizedSoundVolume(), ctx.currentTime);
+
+                    audioCompressor.connect(audioMasterGain);
+                    audioMasterGain.connect(ctx.destination);
+                } catch (e) {
+                    return ctx.destination;
+                }
             }
-            audioMasterGain.gain.setTargetAtTime(getNormalizedSoundVolume(), ctx.currentTime, 0.015);
-            return audioMasterGain;
+            audioMasterGain.gain.setTargetAtTime(getNormalizedSoundVolume(), ctx.currentTime, 0.01);
+            return audioCompressor;
         }
 
-        function playTone(freq, startOffset, duration, type = 'sine', gainPeak = 0.12) {
+        // 단일 톤 효과음 재생 유틸리티
+        function playTone(freq, delay = 0, duration = 0.1, type = 'sine', volume = 0.1) {
             const ctx = ensureAudioCtx();
             const dest = getAudioDestination(ctx);
             if (!ctx || !dest) return null;
             try {
-                const now = ctx.currentTime + startOffset;
+                const now = ctx.currentTime + delay;
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
-                const boostedPeak = Math.min(0.95, gainPeak * 3.0);
                 osc.type = type;
                 osc.frequency.setValueAtTime(freq, now);
                 gain.gain.setValueAtTime(0.0001, now);
-                gain.gain.exponentialRampToValueAtTime(boostedPeak, now + 0.015);
-                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                gain.gain.linearRampToValueAtTime(volume, now + 0.008);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.02, duration));
                 osc.connect(gain);
                 gain.connect(dest);
                 osc.start(now);
@@ -2131,18 +2224,56 @@
             }
         }
 
+        // 재사용 가능한 화이트 노이즈 & 종이 섬유 질감 노이즈 버퍼 생성
+        function getWhiteNoiseBuffer(ctx) {
+            if (!ctx) return null;
+            if (cachedWhiteNoiseBuffer && cachedWhiteNoiseBuffer.sampleRate === ctx.sampleRate) {
+                return cachedWhiteNoiseBuffer;
+            }
+            const len = Math.floor(ctx.sampleRate * 1.0);
+            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            cachedWhiteNoiseBuffer = buf;
+            return buf;
+        }
+
+        function getPaperNoiseBuffer(ctx) {
+            if (!ctx) return null;
+            if (cachedPaperNoiseBuffer && cachedPaperNoiseBuffer.sampleRate === ctx.sampleRate) {
+                return cachedPaperNoiseBuffer;
+            }
+            const len = Math.floor(ctx.sampleRate * 1.0);
+            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            let prev = 0;
+            for (let i = 0; i < len; i++) {
+                const white = Math.random() * 2 - 1;
+                // 살짝 거친 고역 질감과 간헐적 섬유 뜯김 스파이크를 섞어 종이 느낌 강화
+                const crackle = Math.random() < 0.032 ? (Math.random() < 0.5 ? -1 : 1) * (0.75 + Math.random() * 0.25) : 0;
+                const filtered = white * 0.72 - prev * 0.28;
+                prev = white;
+                data[i] = Math.max(-1, Math.min(1, filtered * 0.85 + crackle * 0.9));
+            }
+            cachedPaperNoiseBuffer = buf;
+            return buf;
+        }
+
         function stopDrumRollSound() {
             if (!activeDrumRollNodes.length) return;
             const nodes = activeDrumRollNodes;
             activeDrumRollNodes = [];
             const now = audioCtx ? audioCtx.currentTime : 0;
-            nodes.forEach(({ osc, gain }) => {
+            nodes.forEach(({ osc, src, gain }) => {
                 try {
                     if (gain && audioCtx) {
                         gain.gain.cancelScheduledValues(now);
                         gain.gain.setTargetAtTime(0.0001, now, 0.01);
                     }
-                    osc.stop(now + 0.03);
+                    const target = osc || src;
+                    if (target) target.stop(now + 0.03);
                 } catch (e) {}
             });
         }
@@ -2249,31 +2380,152 @@
             [330, 440, 554, 659].forEach((f, i) => playTone(f, i * 0.045, 0.09, 'triangle', 0.07));
         }
 
+        // 드래그하며 찢는 동안 속도와 진행률에 맞춰 실시간으로 울리는 종이 뜯김 효과음
+        function playPaperRipStep(progress = 0, speed = 1) {
+            const nowMs = performance.now();
+            if (nowMs - lastRipSoundAt < 38) return;
+            lastRipSoundAt = nowMs;
+
+            const ctx = ensureAudioCtx();
+            const dest = getAudioDestination(ctx);
+            const buf = getPaperNoiseBuffer(ctx);
+            if (!ctx || !dest || !buf) return;
+
+            try {
+                const now = ctx.currentTime;
+                const dur = Math.min(0.115, 0.055 + (1 / Math.max(0.6, speed)) * 0.03);
+                const offset = Math.random() * Math.max(0.05, buf.duration - dur - 0.02);
+
+                const src = ctx.createBufferSource();
+                src.buffer = buf;
+
+                // 종이가 갈라지는 본체("찌직-") 밴드패스 필터
+                const bp = ctx.createBiquadFilter();
+                bp.type = 'bandpass';
+                const startFreq = 1150 + progress * 1450 + (Math.random() - 0.5) * 320;
+                bp.frequency.setValueAtTime(startFreq, now);
+                bp.frequency.exponentialRampToValueAtTime(startFreq * (1.22 + Math.random() * 0.25), now + dur);
+                bp.Q.setValueAtTime(1.6 + Math.random() * 1.1, now);
+
+                // 고역 사각거림("바스락") 하이패스 레이어
+                const hp = ctx.createBiquadFilter();
+                hp.type = 'highpass';
+                hp.frequency.setValueAtTime(2200 + progress * 900, now);
+
+                const gain = ctx.createGain();
+                const peak = Math.min(0.88, 0.34 + Math.min(1, speed) * 0.28 + progress * 0.14);
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.linearRampToValueAtTime(peak, now + 0.006);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+                src.connect(bp);
+                bp.connect(gain);
+                src.connect(hp);
+                const hpGain = ctx.createGain();
+                hpGain.gain.setValueAtTime(0.42, now);
+                hp.connect(hpGain);
+                hpGain.connect(gain);
+                gain.connect(dest);
+
+                src.start(now, offset, dur + 0.01);
+
+                // 절취선 구멍이 톡톡 끊어지는 미세 크랙 펄스
+                if (Math.random() < 0.52) {
+                    const popOsc = ctx.createOscillator();
+                    const popGain = ctx.createGain();
+                    popOsc.type = 'triangle';
+                    const popF = 1800 + Math.random() * 1500;
+                    popOsc.frequency.setValueAtTime(popF, now);
+                    popOsc.frequency.exponentialRampToValueAtTime(popF * 0.42, now + 0.016);
+                    popGain.gain.setValueAtTime(0.0001, now);
+                    popGain.gain.linearRampToValueAtTime(0.14 * Math.min(1, 0.65 + speed * 0.35), now + 0.002);
+                    popGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+                    popOsc.connect(popGain);
+                    popGain.connect(dest);
+                    popOsc.start(now);
+                    popOsc.stop(now + 0.022);
+                }
+            } catch (e) {}
+        }
+
+        // 완전히 갈라지며 개봉될 때의 시원한 종이 찢기 멀티 레이어 사운드 ("찌이이익-! 빡!")
         function playTearSound() {
             const ctx = ensureAudioCtx();
             const dest = getAudioDestination(ctx);
-            if (!ctx || !dest) return;
+            const paperBuf = getPaperNoiseBuffer(ctx);
+            const whiteBuf = getWhiteNoiseBuffer(ctx);
+            if (!ctx || !dest || !paperBuf || !whiteBuf) return;
+
             try {
-                const dur = 0.24;
-                const bufferSize = Math.floor(ctx.sampleRate * dur);
-                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-                const data = buffer.getChannelData(0);
-                for (let i = 0; i < bufferSize; i++) {
-                    data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
-                }
-                const source = ctx.createBufferSource();
-                source.buffer = buffer;
-                const filter = ctx.createBiquadFilter();
-                filter.type = 'bandpass';
-                filter.frequency.setValueAtTime(1600, ctx.currentTime);
-                filter.frequency.exponentialRampToValueAtTime(3400, ctx.currentTime + dur);
-                const gain = ctx.createGain();
-                gain.gain.setValueAtTime(0.58, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-                source.connect(filter);
-                filter.connect(gain);
-                gain.connect(dest);
-                source.start();
+                const now = ctx.currentTime;
+
+                // 1) 연속적으로 쭉 갈라지는 본체("찌이이이익-")
+                const ripDur = 0.34;
+                const mainSrc = ctx.createBufferSource();
+                mainSrc.buffer = paperBuf;
+                const bp = ctx.createBiquadFilter();
+                bp.type = 'bandpass';
+                bp.Q.setValueAtTime(1.5, now);
+                bp.frequency.setValueAtTime(950, now);
+                bp.frequency.exponentialRampToValueAtTime(2100, now + 0.14);
+                bp.frequency.exponentialRampToValueAtTime(3400, now + ripDur);
+                const mainGain = ctx.createGain();
+                mainGain.gain.setValueAtTime(0.0001, now);
+                mainGain.gain.linearRampToValueAtTime(0.82, now + 0.025);
+                mainGain.gain.setValueAtTime(0.74, now + 0.19);
+                mainGain.gain.exponentialRampToValueAtTime(0.0001, now + ripDur);
+                mainSrc.connect(bp);
+                bp.connect(mainGain);
+                mainGain.connect(dest);
+                mainSrc.start(now, Math.random() * 0.45, ripDur + 0.03);
+
+                // 2) 지그재그 종이 섬유가 연속으로 뜯기는 크랙클 버스트
+                const burstOffsets = [0.0, 0.042, 0.088, 0.132, 0.178, 0.222, 0.262];
+                burstOffsets.forEach((delay, idx) => {
+                    const bDur = 0.034 + (idx % 2) * 0.012;
+                    const bSrc = ctx.createBufferSource();
+                    bSrc.buffer = paperBuf;
+                    const bFilter = ctx.createBiquadFilter();
+                    bFilter.type = 'highpass';
+                    bFilter.frequency.setValueAtTime(1750 + idx * 240, now + delay);
+                    const bGain = ctx.createGain();
+                    bGain.gain.setValueAtTime(0.0001, now + delay);
+                    bGain.gain.linearRampToValueAtTime(0.42 + (idx / burstOffsets.length) * 0.26, now + delay + 0.005);
+                    bGain.gain.exponentialRampToValueAtTime(0.0001, now + delay + bDur);
+                    bSrc.connect(bFilter);
+                    bFilter.connect(bGain);
+                    bGain.connect(dest);
+                    bSrc.start(now + delay, Math.random() * 0.7, bDur + 0.01);
+                });
+
+                // 3) 반쪽이 양옆으로 확 젖혀지는 마무리 스냅 팝("빡!")
+                const snapAt = now + 0.23;
+                const popOsc = ctx.createOscillator();
+                const popGain = ctx.createGain();
+                popOsc.type = 'triangle';
+                popOsc.frequency.setValueAtTime(240, snapAt);
+                popOsc.frequency.exponentialRampToValueAtTime(88, snapAt + 0.085);
+                popGain.gain.setValueAtTime(0.0001, snapAt);
+                popGain.gain.linearRampToValueAtTime(0.36, snapAt + 0.005);
+                popGain.gain.exponentialRampToValueAtTime(0.0001, snapAt + 0.09);
+                popOsc.connect(popGain);
+                popGain.connect(dest);
+                popOsc.start(snapAt);
+                popOsc.stop(snapAt + 0.1);
+
+                const airSrc = ctx.createBufferSource();
+                airSrc.buffer = whiteBuf;
+                const airHp = ctx.createBiquadFilter();
+                airHp.type = 'highpass';
+                airHp.frequency.setValueAtTime(2800, snapAt);
+                const airGain = ctx.createGain();
+                airGain.gain.setValueAtTime(0.0001, snapAt);
+                airGain.gain.linearRampToValueAtTime(0.46, snapAt + 0.004);
+                airGain.gain.exponentialRampToValueAtTime(0.0001, snapAt + 0.11);
+                airSrc.connect(airHp);
+                airHp.connect(airGain);
+                airGain.connect(dest);
+                airSrc.start(snapAt, Math.random() * 0.6, 0.12);
             } catch (e) {}
         }
 
@@ -2299,21 +2551,127 @@
             [587.33, 739.99, 880, 1174.66].forEach((f, i) => playTone(f, i * 0.055, 0.22, 'sine', 0.1));
         }
 
+        // 두구두구 스네어 드럼롤 (노트북/스마트폰 소형 스피커에서도 또렷하고 크게 들리도록 보강)
         function playDrumRollSound(durationMs = 1800) {
             stopDrumRollSound();
-            const intervalSec = 0.075;
-            const steps = Math.max(8, Math.floor((durationMs / 1000) / intervalSec));
-            for (let i = 0; i < steps; i++) {
-                const progress = i / steps;
-                const node = playTone(130 + progress * 90, i * intervalSec, 0.065, 'triangle', 0.045 + progress * 0.06);
-                if (node) {
-                    activeDrumRollNodes.push(node);
-                    node.osc.onended = () => {
-                        const idx = activeDrumRollNodes.indexOf(node);
+            const ctx = ensureAudioCtx();
+            const dest = getAudioDestination(ctx);
+            const whiteBuf = getWhiteNoiseBuffer(ctx);
+            if (!ctx || !dest || !whiteBuf) return;
+
+            const trackNode = (entry, target) => {
+                activeDrumRollNodes.push(entry);
+                if (target) {
+                    target.onended = () => {
+                        const idx = activeDrumRollNodes.indexOf(entry);
                         if (idx >= 0) activeDrumRollNodes.splice(idx, 1);
                     };
                 }
+            };
+
+            const baseTime = ctx.currentTime;
+            const durSec = Math.max(0.8, durationMs / 1000);
+            const endAt = Math.max(0.45, durSec - 0.16);
+            let t = 0;
+            let step = 0;
+
+            while (t < endAt) {
+                const progress = Math.min(1, t / endAt);
+                const hitTime = baseTime + t;
+                const isAccent = step % 2 === 0;
+                const handFactor = isAccent ? 1.0 : 0.84;
+
+                try {
+                    // 1) 스네어 가죽 타격 바디 (중저역 280→115Hz 피치 드롭으로 펀치감 및 스피커 명료도 확보)
+                    const bodyOsc = ctx.createOscillator();
+                    const bodyGain = ctx.createGain();
+                    bodyOsc.type = 'triangle';
+                    const startFreq = 265 + progress * 95 + (isAccent ? 12 : -8);
+                    bodyOsc.frequency.setValueAtTime(startFreq, hitTime);
+                    bodyOsc.frequency.exponentialRampToValueAtTime(112 + progress * 26, hitTime + 0.058);
+                    const bodyPeak = (0.34 + progress * 0.44) * handFactor;
+                    bodyGain.gain.setValueAtTime(0.0001, hitTime);
+                    bodyGain.gain.linearRampToValueAtTime(bodyPeak, hitTime + 0.004);
+                    bodyGain.gain.exponentialRampToValueAtTime(0.0001, hitTime + 0.07);
+                    bodyOsc.connect(bodyGain);
+                    bodyGain.connect(dest);
+                    bodyOsc.start(hitTime);
+                    bodyOsc.stop(hitTime + 0.08);
+                    trackNode({ osc: bodyOsc, gain: bodyGain }, bodyOsc);
+
+                    // 2) 스네어 와이어 노이즈 ("타라라라/두구두구" 선명한 음량 핵심)
+                    const snareSrc = ctx.createBufferSource();
+                    snareSrc.buffer = whiteBuf;
+                    const bp = ctx.createBiquadFilter();
+                    bp.type = 'bandpass';
+                    bp.frequency.setValueAtTime(1850 + progress * 1150 + (isAccent ? 140 : -90), hitTime);
+                    bp.Q.setValueAtTime(1.05, hitTime);
+                    const snareGain = ctx.createGain();
+                    const snarePeak = (0.40 + progress * 0.48) * handFactor;
+                    snareGain.gain.setValueAtTime(0.0001, hitTime);
+                    snareGain.gain.linearRampToValueAtTime(snarePeak, hitTime + 0.003);
+                    snareGain.gain.exponentialRampToValueAtTime(0.0001, hitTime + 0.068);
+                    snareSrc.connect(bp);
+                    bp.connect(snareGain);
+                    snareGain.connect(dest);
+                    snareSrc.start(hitTime, Math.random() * 0.7, 0.08);
+                    trackNode({ src: snareSrc, gain: snareGain }, snareSrc);
+
+                    // 3) 강세 타격 어택 클릭 (작은 기기에서도 타격 리듬을 또렷하게 전달)
+                    if (isAccent) {
+                        const clickOsc = ctx.createOscillator();
+                        const clickGain = ctx.createGain();
+                        clickOsc.type = 'square';
+                        clickOsc.frequency.setValueAtTime(520 + progress * 180, hitTime);
+                        clickOsc.frequency.exponentialRampToValueAtTime(240, hitTime + 0.016);
+                        clickGain.gain.setValueAtTime(0.0001, hitTime);
+                        clickGain.gain.linearRampToValueAtTime(0.11 + progress * 0.14, hitTime + 0.002);
+                        clickGain.gain.exponentialRampToValueAtTime(0.0001, hitTime + 0.02);
+                        clickOsc.connect(clickGain);
+                        clickGain.connect(dest);
+                        clickOsc.start(hitTime);
+                        clickOsc.stop(hitTime + 0.024);
+                        trackNode({ osc: clickOsc, gain: clickGain }, clickOsc);
+                    }
+                } catch (e) {}
+
+                // 초반에는 여유 있게, 끝으로 갈수록 점점 빠르게 조여가는 가속 드럼롤
+                t += Math.max(0.044, 0.082 - progress * 0.036);
+                step++;
             }
+
+            // 마지막 피날레 임팩트 ("둥-! 탁!")
+            try {
+                const finaleTime = baseTime + endAt;
+                const kickOsc = ctx.createOscillator();
+                const kickGain = ctx.createGain();
+                kickOsc.type = 'triangle';
+                kickOsc.frequency.setValueAtTime(220, finaleTime);
+                kickOsc.frequency.exponentialRampToValueAtTime(76, finaleTime + 0.16);
+                kickGain.gain.setValueAtTime(0.0001, finaleTime);
+                kickGain.gain.linearRampToValueAtTime(0.76, finaleTime + 0.006);
+                kickGain.gain.exponentialRampToValueAtTime(0.0001, finaleTime + 0.19);
+                kickOsc.connect(kickGain);
+                kickGain.connect(dest);
+                kickOsc.start(finaleTime);
+                kickOsc.stop(finaleTime + 0.21);
+                trackNode({ osc: kickOsc, gain: kickGain }, kickOsc);
+
+                const splashSrc = ctx.createBufferSource();
+                splashSrc.buffer = whiteBuf;
+                const hp = ctx.createBiquadFilter();
+                hp.type = 'highpass';
+                hp.frequency.setValueAtTime(1450, finaleTime);
+                const splashGain = ctx.createGain();
+                splashGain.gain.setValueAtTime(0.0001, finaleTime);
+                splashGain.gain.linearRampToValueAtTime(0.56, finaleTime + 0.005);
+                splashGain.gain.exponentialRampToValueAtTime(0.0001, finaleTime + 0.2);
+                splashSrc.connect(hp);
+                hp.connect(splashGain);
+                splashGain.connect(dest);
+                splashSrc.start(finaleTime, Math.random() * 0.6, 0.22);
+                trackNode({ src: splashSrc, gain: splashGain }, splashSrc);
+            } catch (e) {}
         }
 
         function triggerGrandFlash() {
@@ -3397,6 +3755,10 @@
                             <p class="relative z-10 text-xs font-black text-amber-200 tracking-wide mb-1">마지막 쿠폰 주인공! 라스트원상</p>
                             <h3 class="relative z-10 text-xl sm:text-2xl font-black text-white leading-snug break-keep drop-shadow">${escapeHtml(item.name)}</h3>
                         </div>
+                        <div class="tear-mystery-veil" aria-hidden="true">
+                            <span class="tear-mystery-mark">?</span>
+                            <span class="tear-mystery-caption">SECRET</span>
+                        </div>
                         <div class="tear-half-left flex items-center justify-start pl-5" style="background: radial-gradient(circle at 22% 18%, rgba(255, 250, 200, 0.5) 0%, transparent 45%), linear-gradient(145deg, #f59e0b 0%, #d97706 40%, #92400e 75%, #451a03 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 6px 0 18px rgba(255,255,255,0.12), inset -8px 0 22px rgba(0,0,0,0.45);">
                             <span class="text-4xl drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]">👑</span>
                         </div>
@@ -3524,6 +3886,10 @@
                         <h3 class="relative z-10 text-lg sm:text-xl font-black text-white leading-snug break-keep">${escapeHtml(item.name)}</h3>
                         ${bonusBadgeHtml}
                     </div>
+                    <div class="tear-mystery-veil" aria-hidden="true">
+                        <span class="tear-mystery-mark">?</span>
+                        <span class="tear-mystery-caption">SECRET</span>
+                    </div>
                     <div class="tear-half-left flex items-center justify-start pl-5" style="background: ${currentPackStyle.left}; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 6px 0 18px rgba(255,255,255,0.08), inset -8px 0 22px rgba(0,0,0,0.45);">
                         <span class="text-4xl drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)] flex items-center">${renderThemeIcon(themeIcon, 52)}</span>
                     </div>
@@ -3607,14 +3973,22 @@
             const lightLeak = packEl.querySelector('.tear-light-leak');
             const leftHalf = packEl.querySelector('.tear-half-left');
             const rightHalf = packEl.querySelector('.tear-half-right');
+            const hintPill = packEl.querySelector('.tear-hint-shimmer-v');
+            const mysteryMark = packEl.querySelector('.tear-mystery-mark');
             let isDragging = false;
             let startY = 0;
+            let lastProgress = 0;
+            let lastMoveTime = 0;
             const getClientY = (e) => (e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY);
 
             const startDrag = (e) => {
                 if (packEl.dataset.opened === 'true') return;
                 isDragging = true;
                 startY = getClientY(e);
+                lastProgress = 0;
+                lastMoveTime = performance.now();
+                // 모바일·사파리에서 첫 드래그부터 종이 찢기 효과음이 즉시 나도록 오디오 활성화
+                ensureAudioCtx();
             };
             const moveDrag = (e) => {
                 if (!isDragging || packEl.dataset.opened === 'true') return;
@@ -3624,10 +3998,24 @@
                     lightLeak.style.opacity = String(Math.min(1, progress * 1.45));
                     lightLeak.style.width = `${Math.round(progress * 155)}px`;
                 }
-                if (leftHalf) leftHalf.style.transform = `translateX(${-progress * 7}%) rotate(${-progress * 15}deg)`;
-                if (rightHalf) rightHalf.style.transform = `translateX(${progress * 7}%) rotate(${progress * 15}deg)`;
+                if (leftHalf) leftHalf.style.transform = `translateX(${-progress * 5}%) rotate(${-progress * 10}deg)`;
+                if (rightHalf) rightHalf.style.transform = `translateX(${progress * 5}%) rotate(${progress * 10}deg)`;
+                if (hintPill) hintPill.style.opacity = String(Math.max(0.14, 1 - progress * 1.15));
+                if (mysteryMark) mysteryMark.style.transform = `scale(${1 + progress * 0.16})`;
 
                 const now = performance.now();
+                const delta = progress - lastProgress;
+                if (delta > 0.014) {
+                    const dt = Math.max(12, now - lastMoveTime);
+                    const speed = Math.min(2.2, (delta / dt) * 320);
+                    playPaperRipStep(progress, speed);
+                    lastProgress = progress;
+                    lastMoveTime = now;
+                } else if (progress < lastProgress - 0.015) {
+                    lastProgress = progress;
+                    lastMoveTime = now;
+                }
+
                 if (progress > 0.05 && now - lastSparkEmitAt > 36) {
                     lastSparkEmitAt = now;
                     const rect = packEl.getBoundingClientRect();
@@ -3652,6 +4040,7 @@
             const endDrag = () => {
                 if (!isDragging || packEl.dataset.opened === 'true') return;
                 isDragging = false;
+                lastProgress = 0;
                 if (seamGlow) seamGlow.style.height = '0%';
                 if (lightLeak) {
                     lightLeak.style.opacity = '0';
@@ -3659,6 +4048,8 @@
                 }
                 if (leftHalf) leftHalf.style.transform = '';
                 if (rightHalf) rightHalf.style.transform = '';
+                if (hintPill) hintPill.style.opacity = '';
+                if (mysteryMark) mysteryMark.style.transform = '';
             };
 
             packEl.addEventListener('mousedown', startDrag, { signal });
@@ -3678,8 +4069,12 @@
             // 드래그 중 적용된 inline transform을 해제해야 .opened CSS 전환 애니메이션이 끝까지 펼쳐짐
             const leftHalf = packEl.querySelector('.tear-half-left');
             const rightHalf = packEl.querySelector('.tear-half-right');
+            const hintPill = packEl.querySelector('.tear-hint-shimmer-v');
+            const mysteryMark = packEl.querySelector('.tear-mystery-mark');
             if (leftHalf) leftHalf.style.transform = '';
             if (rightHalf) rightHalf.style.transform = '';
+            if (hintPill) hintPill.style.opacity = '';
+            if (mysteryMark) mysteryMark.style.transform = '';
             packEl.classList.add('opened');
             if (tearAbortController) {
                 tearAbortController.abort();
@@ -4569,7 +4964,8 @@
         }
 
         function openSettingsModal() {
-            tempPrizes = JSON.parse(JSON.stringify(state.prizes));
+            // 진행판 유지 저장 시 등급명 변경 및 삭제 여부를 정확히 추적하기 위해 원래 인덱스 보관
+            tempPrizes = state.prizes.map((p, idx) => ({ ...p, origIndex: idx }));
             document.getElementById('settingTotalTickets').value = state.totalTickets;
             document.getElementById('settingLastOneEnabled').checked = state.lastOneEnabled;
             document.getElementById('settingLastOneName').value = state.lastOneName;
@@ -4726,9 +5122,9 @@
                 row.className = 'flex items-center gap-1.5 sm:gap-2 bg-slate-950/60 p-2 rounded-xl border border-white/10';
                 row.innerHTML = `
                     <input type="color" value="${safeColor}" onchange="tempPrizes[${idx}].color = this.value" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0 shrink-0">
-                    <input type="text" value="${escapeHtml(p.rank)}" maxlength="2" onchange="tempPrizes[${idx}].rank = this.value.toUpperCase()" class="w-10 px-1 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-center font-black text-xs sm:text-sm text-white uppercase">
+                    <input type="text" value="${escapeHtml(p.rank)}" maxlength="2" onchange="tempPrizes[${idx}].rank = this.value.toUpperCase(); updateSumComparison();" class="w-10 px-1 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-center font-black text-xs sm:text-sm text-white uppercase">
                     <input type="text" value="${escapeHtml(p.name)}" onchange="tempPrizes[${idx}].name = this.value" class="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs sm:text-sm text-white">
-                    <input type="number" min="0" value="${Number(p.count) || 0}" oninput="const v = Math.max(0, Number(this.value) || 0); tempPrizes[${idx}].count = v; if ((tempPrizes[${idx}].bonusCount || 0) > v) { tempPrizes[${idx}].bonusCount = v; this.nextElementSibling.value = v; } updateSumComparison();" class="w-12 px-1 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-center font-bold text-xs sm:text-sm text-amber-300">
+                    <input type="number" min="0" value="${Number(p.count) || 0}" oninput="const v = Math.max(0, Number(this.value) || 0); tempPrizes[${idx}].count = v; this.nextElementSibling.max = v; if ((tempPrizes[${idx}].bonusCount || 0) > v) { tempPrizes[${idx}].bonusCount = v; this.nextElementSibling.value = v; } updateSumComparison();" class="w-12 px-1 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-center font-bold text-xs sm:text-sm text-amber-300">
                     <input type="number" min="0" max="${Number(p.count) || 0}" value="${Number(p.bonusCount) || 0}" oninput="const maxVal = Number(tempPrizes[${idx}].count) || 0; const v = Math.min(maxVal, Math.max(0, Number(this.value) || 0)); tempPrizes[${idx}].bonusCount = v; this.value = v; updateSumComparison();" class="w-12 px-1 py-1.5 rounded-lg bg-slate-900 border border-yellow-400/30 text-center font-bold text-xs sm:text-sm text-yellow-300">
                     <label class="w-7 flex items-center justify-center shrink-0 cursor-pointer"><input type="checkbox" ${p.isTop ? 'checked' : ''} onchange="tempPrizes[${idx}].isTop = this.checked" class="w-4 h-4 accent-amber-400"></label>
                     <button onclick="removePrizeRow(${idx})" class="w-7 h-7 rounded-lg bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white text-xs font-bold shrink-0">✕</button>
@@ -4739,48 +5135,104 @@
 
         function addPrizeRow() {
             const colors = ['#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#00c7be', '#32ade6', '#af52de', '#ff2d55'];
-            tempPrizes.push({ rank: String.fromCharCode(65 + (tempPrizes.length % 26)), name: '새 상품', count: 1, bonusCount: 0, color: colors[tempPrizes.length % colors.length], isTop: false });
+            tempPrizes.push({ origIndex: -1, rank: String.fromCharCode(65 + (tempPrizes.length % 26)), name: '새 상품', count: 1, bonusCount: 0, color: colors[tempPrizes.length % colors.length], isTop: false });
             renderPrizeEditor();
             updateSumComparison();
         }
+
         function removePrizeRow(idx) {
-            if (tempPrizes.length <= 1) { showToast('최소 1개 이상의 상품이 필요합니다.'); return; }
+            if (tempPrizes.length <= 1) {
+                showToast('최소 1개 이상의 상품 등급은 남겨두어야 합니다.');
+                return;
+            }
             tempPrizes.splice(idx, 1);
             renderPrizeEditor();
             updateSumComparison();
         }
+
         function updateSumComparison() {
-            const totalInput = Math.max(1, Number(document.getElementById('settingTotalTickets').value) || 0);
-            const sum = tempPrizes.reduce((acc, p) => acc + (Number(p.count) || 0), 0);
-            const bonusSum = tempPrizes.reduce((acc, p) => acc + Math.min(Number(p.count) || 0, Number(p.bonusCount) || 0), 0);
-            document.getElementById('totalBonusSummary').textContent = `총 ${bonusSum}장`;
+            const totalInput = document.getElementById('settingTotalTickets');
+            const total = Math.max(1, Math.min(200, Number(totalInput?.value) || 0));
+            const sum = tempPrizes.reduce((acc, p) => acc + Math.max(0, Number(p.count) || 0), 0);
+            const totalBonus = tempPrizes.reduce((acc, p) => {
+                const count = Math.max(0, Number(p.count) || 0);
+                const bonus = Math.min(count, Math.max(0, Number(p.bonusCount) || 0));
+                return acc + bonus;
+            }, 0);
+
+            const bonusEl = document.getElementById('totalBonusSummary');
+            if (bonusEl) bonusEl.textContent = `총 ${totalBonus}장`;
+
             const box = document.getElementById('sumComparisonBox');
             const text = document.getElementById('sumComparisonText');
             const fixBtns = document.getElementById('sumFixButtons');
-            if (sum === totalInput) {
-                box.className = 'mb-3 p-3 rounded-xl text-xs sm:text-sm font-bold flex flex-col sm:flex-row sm:items-center justify-between gap-2 border bg-emerald-500/15 border-emerald-400/40 text-emerald-300';
-                text.textContent = `✅ 일치합니다! (등록 합계: ${sum}장 / 전체: ${totalInput}장)`;
+            if (!box || !text || !fixBtns) return;
+
+            const rankSet = new Set();
+            let hasDuplicateRank = false;
+            tempPrizes.forEach(p => {
+                const r = String(p.rank || '').trim().toUpperCase();
+                if (!r) return;
+                if (rankSet.has(r)) hasDuplicateRank = true;
+                rankSet.add(r);
+            });
+            const dupNote = hasDuplicateRank ? ' · ⚠️ 중복 등급 있음' : '';
+
+            const diff = total - sum;
+            if (diff === 0) {
+                box.className = hasDuplicateRank
+                    ? 'mb-3 p-3 rounded-xl text-xs sm:text-sm font-bold flex flex-col sm:flex-row sm:items-center justify-between gap-2 border bg-amber-500/15 border-amber-400/50 text-amber-200'
+                    : 'mb-3 p-3 rounded-xl text-xs sm:text-sm font-bold flex flex-col sm:flex-row sm:items-center justify-between gap-2 border bg-emerald-500/15 border-emerald-400/45 text-emerald-200';
+                text.textContent = `✅ 등록 합계: ${sum}장 / 전체: ${total}장 (일치)${dupNote}`;
                 fixBtns.classList.add('hidden');
-            } else {
-                const diff = totalInput - sum;
+            } else if (diff > 0) {
                 box.className = 'mb-3 p-3 rounded-xl text-xs sm:text-sm font-bold flex flex-col sm:flex-row sm:items-center justify-between gap-2 border bg-amber-500/15 border-amber-400/50 text-amber-200';
-                text.textContent = `⚠️ 불일치: 합계 ${sum}장 / 전체 ${totalInput}장 (${diff > 0 ? `${diff}장 남음` : `${Math.abs(diff)}장 초과`})`;
+                text.textContent = `⚠️ 등록 합계: ${sum}장 / 전체: ${total}장 (${diff}장 부족 — 보너스 간식으로 채워짐)${dupNote}`;
+                fixBtns.classList.remove('hidden');
+            } else {
+                box.className = 'mb-3 p-3 rounded-xl text-xs sm:text-sm font-bold flex flex-col sm:flex-row sm:items-center justify-between gap-2 border bg-rose-500/15 border-rose-400/50 text-rose-200';
+                text.textContent = `⚠️ 등록 합계: ${sum}장 / 전체: ${total}장 (${Math.abs(diff)}장 초과 — 앞쪽부터 반영)${dupNote}`;
                 fixBtns.classList.remove('hidden');
             }
         }
+
         function matchTotalToSum() {
-            const sum = tempPrizes.reduce((acc, p) => acc + (Number(p.count) || 0), 0);
-            if (sum >= 1) { document.getElementById('settingTotalTickets').value = sum; updateSumComparison(); }
+            const sum = tempPrizes.reduce((acc, p) => acc + Math.max(0, Number(p.count) || 0), 0);
+            if (sum < 1) {
+                showToast('상품 수량 합계가 최소 1장 이상이어야 합니다.');
+                return;
+            }
+            const clamped = Math.min(200, sum);
+            const input = document.getElementById('settingTotalTickets');
+            if (input) input.value = clamped;
+            updateSumComparison();
+            if (sum > 200) {
+                showToast('최대 200장까지만 설정할 수 있어 200장으로 맞췄습니다.');
+            } else {
+                showToast(`전체 뽑기 종이 수를 합계(${clamped}장)에 맞췄습니다.`);
+            }
         }
+
         function fillRemainingToLast() {
-            if (tempPrizes.length === 0) return;
-            const totalInput = Math.max(1, Number(document.getElementById('settingTotalTickets').value) || 0);
-            const sumWithoutLast = tempPrizes.slice(0, -1).reduce((acc, p) => acc + (Number(p.count) || 0), 0);
-            tempPrizes[tempPrizes.length - 1].count = Math.max(0, totalInput - sumWithoutLast);
+            if (tempPrizes.length === 0) {
+                showToast('먼저 상품 등급을 추가해주세요.');
+                return;
+            }
+            const total = Math.max(1, Math.min(200, Number(document.getElementById('settingTotalTickets')?.value) || 0));
+            const lastIdx = tempPrizes.length - 1;
+            const sumWithoutLast = tempPrizes.slice(0, lastIdx).reduce((acc, p) => acc + Math.max(0, Number(p.count) || 0), 0);
+            const newLastCount = Math.max(0, total - sumWithoutLast);
+            tempPrizes[lastIdx].count = newLastCount;
+            if ((tempPrizes[lastIdx].bonusCount || 0) > newLastCount) {
+                tempPrizes[lastIdx].bonusCount = newLastCount;
+            }
             renderPrizeEditor();
             updateSumComparison();
+            showToast(`${tempPrizes[lastIdx].rank || '마지막'}상 수량을 ${newLastCount}장으로 맞췄습니다.`);
         }
-        function saveSettingsAndReset() {
+
+        // 설정 모달 입력값 공통 검증 및 정규화 (진행판 유지 / 새 판 시작 공용)
+        function readAndValidateSettingsForm() {
             const totalInput = Math.max(1, Math.min(200, Number(document.getElementById('settingTotalTickets').value) || 40));
             const pinEnabled = document.getElementById('settingPinEnabled').checked;
             const pinInputEl = document.getElementById('settingPinCode');
@@ -4791,12 +5243,12 @@
             if (pinEnabled && pinDigits.length !== 4) {
                 showToast('⚠️ 관리자 잠금을 사용하려면 숫자 4자리 PIN 번호를 입력해주세요.', 3200);
                 pinInputEl?.focus();
-                return;
+                return null;
             }
             if (!pinEnabled && pinRaw.length > 0 && pinDigits.length !== 4) {
                 showToast('⚠️ PIN 번호는 비워두거나 숫자 4자리로 입력해주세요.', 3200);
                 pinInputEl?.focus();
-                return;
+                return null;
             }
 
             const cleanedPrizes = tempPrizes
@@ -4804,36 +5256,210 @@
                 .map(p => {
                     const count = Math.max(0, Number(p.count) || 0);
                     return {
-                        ...p,
-                        rank: String(p.rank).trim().toUpperCase(),
-                        name: String(p.name || '상품').trim() || '상품',
-                        count,
-                        bonusCount: Math.min(count, Math.max(0, Number(p.bonusCount) || 0)),
-                        isTop: Boolean(p.isTop)
+                        origIndex: Number.isInteger(p.origIndex) ? p.origIndex : -1,
+                        prize: {
+                            rank: String(p.rank).trim().toUpperCase(),
+                            name: String(p.name || '상품').trim() || '상품',
+                            count,
+                            bonusCount: Math.min(count, Math.max(0, Number(p.bonusCount) || 0)),
+                            color: /^#[0-9a-fA-F]{6}$/.test(String(p.color || '')) ? p.color : '#ffcc00',
+                            isTop: Boolean(p.isTop)
+                        }
                     };
                 });
             if (cleanedPrizes.length === 0) {
                 showToast('최소 1개 이상의 유효한 상품 등급이 필요합니다.');
-                return;
+                return null;
             }
-            state.totalTickets = totalInput;
-            state.prizes = cleanedPrizes;
-            state.lastOneEnabled = document.getElementById('settingLastOneEnabled').checked;
-            state.lastOneName = document.getElementById('settingLastOneName').value.trim() || '스페셜 선물';
-            state.pinEnabled = pinEnabled;
-            state.pinCode = pinDigits.length === 4 ? pinDigits : (state.pinCode || '1234');
+
+            // 볼륨 0% 및 페이크 확률 0%가 기본값으로 덮어쓰이지 않도록 엄격 검사
             const rawVol = document.getElementById('settingSoundVolume')?.value;
-            if (rawVol !== '' && rawVol != null && Number.isFinite(Number(rawVol))) {
-                state.soundVolume = Math.max(0, Math.min(1, Number(rawVol) / 100));
-            }
+            const soundVolume = (rawVol !== '' && rawVol != null && Number.isFinite(Number(rawVol)))
+                ? Math.max(0, Math.min(1, Number(rawVol) / 100))
+                : getNormalizedSoundVolume();
+
             const rawFake = document.getElementById('settingFakeSuspenseRate')?.value;
-            if (rawFake !== '' && rawFake != null && Number.isFinite(Number(rawFake))) {
-                state.fakeSuspenseRate = Math.max(0, Math.min(1, Number(rawFake)));
-            }
+            const fakeSuspenseRate = (rawFake !== '' && rawFake != null && Number.isFinite(Number(rawFake)))
+                ? Math.max(0, Math.min(1, Number(rawFake)))
+                : getNormalizedFakeSuspenseRate();
+
             const rawDur = document.getElementById('settingSuspenseDuration')?.value;
-            if (['fast', 'normal', 'long'].includes(rawDur)) {
-                state.suspenseDuration = rawDur;
+            const suspenseDuration = ['fast', 'normal', 'long'].includes(rawDur)
+                ? rawDur
+                : (state.suspenseDuration || 'normal');
+
+            return {
+                totalInput,
+                cleanedPrizes,
+                lastOneEnabled: document.getElementById('settingLastOneEnabled').checked,
+                lastOneName: document.getElementById('settingLastOneName').value.trim() || '스페셜 선물',
+                pinEnabled,
+                pinCode: pinDigits.length === 4 ? pinDigits : (state.pinCode || '1234'),
+                soundVolume,
+                fakeSuspenseRate,
+                suspenseDuration
+            };
+        }
+
+        // 진행 중인 쿠지판을 유지한 채 환경설정과 상품 문구·색상·상위권 연출 정보만 저장
+        function saveSettingsKeepProgress() {
+            const form = readAndValidateSettingsForm();
+            if (!form) return;
+
+            const oldPrizes = state.prizes;
+            const oldRankCounts = new Map();
+            oldPrizes.forEach(p => oldRankCounts.set(p.rank, (oldRankCounts.get(p.rank) || 0) + 1));
+
+            const newRankCounts = new Map();
+            form.cleanedPrizes.forEach(item => {
+                newRankCounts.set(item.prize.rank, (newRankCounts.get(item.prize.rank) || 0) + 1);
+            });
+
+            // 기존 보드의 각 행과 편집된 행을 origIndex 기준으로 매칭
+            const matchedByOrigIndex = new Map();
+            form.cleanedPrizes.forEach(item => {
+                if (item.origIndex >= 0 && item.origIndex < oldPrizes.length) {
+                    matchedByOrigIndex.set(item.origIndex, item.prize);
+                }
+            });
+
+            const sameRowSet = form.cleanedPrizes.length === oldPrizes.length
+                && oldPrizes.every((_, idx) => matchedByOrigIndex.has(idx));
+            const sameCounts = sameRowSet && oldPrizes.every((ep, idx) => {
+                const np = matchedByOrigIndex.get(idx);
+                return np.count === (Number(ep.count) || 0)
+                    && np.bonusCount === Math.min(Number(ep.count) || 0, Math.max(0, Number(ep.bonusCount) || 0));
+            });
+            const hasBoardStructureChange = form.totalInput !== state.totalTickets || !sameCounts;
+            const hadOldRankConflict = [...oldRankCounts.values()].some(c => c > 1);
+            const hasNewRankConflict = [...newRankCounts.values()].some(c => c > 1);
+
+            // 1) 공통 환경설정 즉시 적용
+            state.lastOneEnabled = form.lastOneEnabled;
+            state.lastOneName = form.lastOneName;
+            state.pinEnabled = form.pinEnabled;
+            state.pinCode = form.pinCode;
+            state.soundVolume = form.soundVolume;
+            state.fakeSuspenseRate = form.fakeSuspenseRate;
+            state.suspenseDuration = form.suspenseDuration;
+
+            lastDrawResults.forEach(r => {
+                if (r.isLastOneCard) r.name = state.lastOneName;
+            });
+
+            const remainingNow = state.tickets.filter(t => !t.opened).length;
+            if (remainingNow === 0 && !state.lastOneEnabled) {
+                state.roundCompleted = true;
             }
+
+            // 2) 상품 정보(문구·색상·상위권·등급명) 동기화
+            if (!hasBoardStructureChange && !hasNewRankConflict && !hadOldRankConflict) {
+                // 단일 패스 매핑으로 A↔B 상호 등급명 변경 시에도 충돌 없이 반영
+                const rankUpdateMap = new Map();
+                state.prizes = oldPrizes.map((ep, idx) => {
+                    const np = matchedByOrigIndex.get(idx);
+                    rankUpdateMap.set(ep.rank, np);
+                    return { ...np };
+                });
+
+                state.tickets.forEach(t => {
+                    const updated = rankUpdateMap.get(t.rank);
+                    if (updated) {
+                        t.rank = updated.rank;
+                        t.name = updated.name;
+                        t.color = updated.color;
+                        t.isTop = updated.isTop;
+                    }
+                });
+                lastDrawResults.forEach(r => {
+                    if (r.isLastOneCard) return;
+                    const updated = rankUpdateMap.get(r.rank);
+                    if (updated) {
+                        r.rank = updated.rank;
+                        r.name = updated.name;
+                        r.color = updated.color;
+                        r.isTop = updated.isTop;
+                    }
+                });
+
+                if (adminMapFilter.startsWith('rank:')) {
+                    const prevRank = adminMapFilter.slice(5);
+                    const updated = rankUpdateMap.get(prevRank);
+                    adminMapFilter = updated ? `rank:${updated.rank}` : 'all';
+                }
+            } else {
+                // 수량·구성 변경 또는 중복 등급이 있는 경우 진행판 수량과 등급 문자는 안전하게 유지
+                const metaMap = new Map();
+                state.prizes = oldPrizes.map((ep, idx) => {
+                    const np = matchedByOrigIndex.get(idx);
+                    if (!np) return ep;
+                    const updatedPrize = {
+                        ...ep,
+                        name: np.name,
+                        color: np.color,
+                        isTop: np.isTop
+                    };
+                    if (oldRankCounts.get(ep.rank) === 1) {
+                        metaMap.set(ep.rank, updatedPrize);
+                    }
+                    return updatedPrize;
+                });
+
+                state.tickets.forEach(t => {
+                    const updated = metaMap.get(t.rank);
+                    if (updated) {
+                        t.name = updated.name;
+                        t.color = updated.color;
+                        t.isTop = updated.isTop;
+                    }
+                });
+                lastDrawResults.forEach(r => {
+                    if (r.isLastOneCard) return;
+                    const updated = metaMap.get(r.rank);
+                    if (updated) {
+                        r.name = updated.name;
+                        r.color = updated.color;
+                        r.isTop = updated.isTop;
+                    }
+                });
+            }
+
+            if (audioCtx && audioMasterGain) {
+                audioMasterGain.gain.setTargetAtTime(state.soundVolume, audioCtx.currentTime, 0.015);
+            }
+
+            playClickSound();
+            saveState();
+            renderAll();
+            closeSettingsModal();
+
+            if (hasBoardStructureChange) {
+                showToast('💾 환경설정·문구를 저장했습니다. (수량·등급 구성 변경은 [저장 및 새로 시작] 시 적용됩니다)', 3800);
+            } else if (hasNewRankConflict || hadOldRankConflict) {
+                showToast('💾 환경설정·문구를 저장했습니다. (중복 등급명이 있어 등급 문자는 기존 값을 유지했습니다)', 3800);
+            } else {
+                showToast('💾 설정이 저장되었습니다. (진행 중인 쿠지판 유지)');
+            }
+        }
+
+        function saveSettingsAndReset() {
+            const form = readAndValidateSettingsForm();
+            if (!form) return;
+
+            state.totalTickets = form.totalInput;
+            state.prizes = form.cleanedPrizes.map(item => item.prize);
+            state.lastOneEnabled = form.lastOneEnabled;
+            state.lastOneName = form.lastOneName;
+            state.pinEnabled = form.pinEnabled;
+            state.pinCode = form.pinCode;
+            state.soundVolume = form.soundVolume;
+            state.fakeSuspenseRate = form.fakeSuspenseRate;
+            state.suspenseDuration = form.suspenseDuration;
+
+            if (audioCtx && audioMasterGain) {
+                audioMasterGain.gain.setTargetAtTime(state.soundVolume, audioCtx.currentTime, 0.015);
+            }
+
             lastDrawResults = [];
             lastDrawIsLastOne = false;
             lastDrawParticipant = '';
@@ -4855,7 +5481,7 @@
             const payload = {
                 version: 1, theme: state.theme || 'christmas',
                 totalTickets: Math.max(1, Number(document.getElementById('settingTotalTickets').value) || state.totalTickets),
-                prizes: tempPrizes,
+                prizes: tempPrizes.map(({ origIndex, ...rest }) => rest),
                 lastOneEnabled: document.getElementById('settingLastOneEnabled').checked,
                 lastOneName: document.getElementById('settingLastOneName').value.trim() || '스페셜 선물',
                 pinEnabled: document.getElementById('settingPinEnabled').checked,
@@ -4885,6 +5511,7 @@
                         return;
                     }
                     tempPrizes = data.prizes.map(p => ({
+                        origIndex: -1,
                         rank: String(p.rank || 'A').slice(0, 2), name: String(p.name || '상품'),
                         count: Math.max(0, Number(p.count) || 0), bonusCount: Math.max(0, Number(p.bonusCount) || 0),
                         color: p.color || '#ffcc00', isTop: Boolean(p.isTop)
