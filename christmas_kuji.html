@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" id="metaThemeColor" content="#162e23">
     <title>크리스마스 연말파티 쿠지</title>
+    <link rel="icon" id="appFavicon" type="image/png" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%239b111e'/%3E%3Crect x='10' y='19' width='44' height='26' rx='6' fill='%23fff8e7' stroke='%23ffd700' stroke-width='2'/%3E%3Ctext x='32' y='37' text-anchor='middle' font-size='14' font-weight='900' fill='%23b45309' font-family='sans-serif'%3EKUJI%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" id="appAppleTouchIcon" sizes="180x180" href="">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -240,7 +243,6 @@
             border: 2px solid rgba(255, 240, 130, 0.92);
             animation: grandBoardAura 2.2s ease-in-out infinite;
         }
-        /* 보드판 A상 자리 금박 반짝임 (DONE 리본 ::after와 겹치지 않도록 ::before 사용) */
         @keyframes grandBoardAura {
             0%, 100% {
                 box-shadow: inset 0 0 16px rgba(255, 215, 0, 0.28), 0 0 10px rgba(251, 191, 36, 0.28);
@@ -277,7 +279,7 @@
             pointer-events: none;
         }
 
-        /* 팩 가운데 세로 울퉁불퉁 절취선 찢기 연출 */
+        /* 팩 가운데 세로 울퉁불퉁 절취선 찢기 연출 (V자 대칭 개봉) */
         .tear-pack {
             touch-action: none;
             user-select: none;
@@ -313,10 +315,6 @@
         }
         .tear-pack.opened .tear-half-right {
             transform: translate(92%, 12%) rotate(28deg);
-            opacity: 0;
-        }
-        .tear-pack.opened .tear-half-right {
-            transform: translateX(115%) rotate(10deg);
             opacity: 0;
         }
         .tear-pack.opened .tear-seam-wrap {
@@ -1119,7 +1117,7 @@
         <div class="w-full max-w-xs bg-slate-900 border border-amber-400/40 rounded-3xl p-5 shadow-2xl text-center animate-pop-in">
             <div class="text-3xl mb-1">🔒</div>
             <h3 class="text-lg font-black text-white">관리자 잠금</h3>
-            <p class="text-xs text-slate-400 mt-1 mb-4">4자리 PIN 번호를 입력해주세요.</p>
+            <p class="text-xs text-slate-400 mt-1 mb-4">4자리 PIN 번호를 입력해주세요. <span class="block text-[10px] text-slate-500 mt-0.5">(키보드 숫자키 · Backspace · ESC 지원)</span></p>
 
             <div id="pinDots" class="flex justify-center gap-3 mb-5">
                 <span class="w-4 h-4 rounded-full border-2 border-amber-400/60 bg-transparent transition"></span>
@@ -1162,6 +1160,23 @@
                 </button>
                 <button onclick="closeRestartConfirmModal()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs sm:text-sm transition">
                     취소
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 모달 1-5: 범용 인앱 확인 모달 (브라우저 confirm() 대체) -->
+    <div id="appConfirmModal" class="hidden fixed inset-0 z-[90] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-slate-900 border border-rose-400/45 rounded-3xl p-5 sm:p-6 shadow-2xl text-center animate-pop-in">
+            <div id="appConfirmIcon" class="text-4xl mb-2">⚠️</div>
+            <h3 id="appConfirmTitle" class="text-lg sm:text-xl font-black text-white">확인이 필요합니다</h3>
+            <p id="appConfirmMessage" class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed whitespace-pre-line"></p>
+            <div class="mt-5 flex items-center justify-center gap-2.5">
+                <button id="appConfirmCancelBtn" type="button" onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition active:scale-95">
+                    취소
+                </button>
+                <button id="appConfirmOkBtn" type="button" onclick="confirmAppModalAction()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm shadow-lg transition active:scale-95">
+                    확인
                 </button>
             </div>
         </div>
@@ -1439,7 +1454,7 @@
 
     <script>
         // ============================================================
-        // 1. 기본 설정, 테마, 캐릭터 SVG 및 상태 관리
+        // 1. 기본 설정, 테마, KUJI 앱 아이콘 동기화 및 상태 관리
         // ============================================================
         const STORAGE_KEY = 'christmas_kuji_state_v2';
         const DEFAULT_PRIZES = [
@@ -1452,6 +1467,18 @@
         ];
 
         const nextPartyYear = new Date().getMonth() >= 10 ? new Date().getFullYear() + 1 : new Date().getFullYear();
+
+        // 테마별 파비콘 / apple-touch-icon / theme-color 팔레트 (PWA 설치 기능 미포함)
+        const KUJI_ICON_PALETTES = {
+            christmas: { bg0: '#c92a2a', bg1: '#7f1d1d', notch: '#8f1d1d', border: '#fde047', text: '#b45309', ribbon: '#991b1b', accent: '#ffd700', meta: '#162e23' },
+            newyear:   { bg0: '#785a1a', bg1: '#1a1408', notch: '#2b200b', border: '#fde68a', text: '#92400e', ribbon: '#451a03', accent: '#fbbf24', meta: '#1c160b' },
+            neon:      { bg0: '#9333ea', bg1: '#1e1b4b', notch: '#3b0764', border: '#67e8f9', text: '#7e22ce', ribbon: '#0e7490', accent: '#f472b6', meta: '#1e1b4b' },
+            minimal:   { bg0: '#475569', bg1: '#0f172a', notch: '#1e293b', border: '#e2e8f0', text: '#1e293b', ribbon: '#334155', accent: '#fde68a', meta: '#1e293b' },
+            chiikawa:  { bg0: '#f472b6', bg1: '#38bdf8', notch: '#db2777', border: '#ffffff', text: '#be185d', ribbon: '#ec4899', accent: '#fef08a', meta: '#fce7f3' },
+            sakura:    { bg0: '#ec4899', bg1: '#831843', notch: '#9d174d', border: '#fbcfe8', text: '#be185d', ribbon: '#881337', accent: '#fef08a', meta: '#4c0519' },
+            retro:     { bg0: '#2563eb', bg1: '#1e1b4b', notch: '#1d4ed8', border: '#facc15', text: '#1d4ed8', ribbon: '#0f172a', accent: '#22d3ee', meta: '#172554' }
+        };
+        const kujiIconCache = new Map();
 
         // 먼작귀 테마용 인라인 SVG 캐릭터 (부드러운 다크 브라운 선, 모찌형 볼살 & 반짝이는 눈)
         const CHIIKAWA_SVGS = {
@@ -1624,6 +1651,7 @@
             lastDrawResults: [],
             lastDrawIsLastOne: false,
             lastDrawParticipant: '',
+            currentBatchUids: [],
             lastOneOpened: false,
             roundCompleted: false,
             soundEnabled: true,
@@ -1639,6 +1667,7 @@
         let audioCtx = null;
         let audioMasterGain = null;
         let audioCompressor = null;
+        let activeDrumRollNodes = [];
         let toastTimer = null;
         let tearAbortController = null;
         let lastDrawResults = [];
@@ -1647,10 +1676,13 @@
         let currentBatchUids = [];
         let currentResultIndex = 0;
         let pendingSoldOutRanks = [];
+        let unrevealedBatchTicketIds = new Set();
+        let unrevealedBatchUids = new Set();
         let suspenseTimer = null;
         let suspenseResolve = null;
         let pinInputBuffer = '';
         let pinSuccessCallback = null;
+        let confirmModalCallback = null;
         let tempPrizes = [];
         let adminMapFilter = 'all';
         let adminSwapSourceId = null;
@@ -1687,14 +1719,25 @@
             return str.slice(0, 5);
         }
 
+        // 개봉 전 카드가 스포일러되지 않도록 화면 표시용 개봉 상태 판별
+        function isEffectivelyOpened(ticket) {
+            return Boolean(ticket && ticket.opened && !unrevealedBatchTicketIds.has(ticket.id));
+        }
+
+        function getEffectiveBonusChances() {
+            if (unrevealedBatchTicketIds.size === 0) return Math.max(0, state.bonusChances || 0);
+            const pendingBonus = state.tickets.filter(t => unrevealedBatchTicketIds.has(t.id) && t.hasBonus).length;
+            return Math.max(0, (state.bonusChances || 0) - pendingBonus);
+        }
+
         function calculateLiveStats() {
             const total = state.tickets.length;
-            const remaining = state.tickets.filter(t => !t.opened).length;
+            const remaining = state.tickets.filter(t => !isEffectivelyOpened(t)).length;
             const topTotal = state.tickets.filter(t => t.isTop).length;
-            const topRemaining = state.tickets.filter(t => !t.opened && t.isTop).length;
+            const topRemaining = state.tickets.filter(t => !isEffectivelyOpened(t) && t.isTop).length;
             const topOdds = remaining > 0 ? (topRemaining / remaining) * 100 : 0;
-            const bonusRemaining = state.tickets.filter(t => !t.opened && t.hasBonus).length;
-            const roundFinished = total > 0 && remaining === 0 && (!state.lastOneEnabled || state.lastOneOpened || state.roundCompleted);
+            const bonusRemaining = state.tickets.filter(t => !isEffectivelyOpened(t) && t.hasBonus).length;
+            const roundFinished = total > 0 && remaining === 0 && unrevealedBatchTicketIds.size === 0 && (!state.lastOneEnabled || state.lastOneOpened || state.roundCompleted);
             return { total, remaining, topTotal, topRemaining, topOdds, bonusRemaining, roundFinished };
         }
 
@@ -1713,6 +1756,7 @@
                 state.lastDrawResults = lastDrawResults;
                 state.lastDrawIsLastOne = lastDrawIsLastOne;
                 state.lastDrawParticipant = lastDrawParticipant;
+                state.currentBatchUids = Array.isArray(currentBatchUids) ? [...currentBatchUids] : [];
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             } catch (e) {}
         }
@@ -1733,6 +1777,7 @@
             }
             if (!Array.isArray(state.drawHistory)) state.drawHistory = [];
             if (!Array.isArray(state.lastDrawResults)) state.lastDrawResults = [];
+            if (!Array.isArray(state.currentBatchUids)) state.currentBatchUids = [];
             if (!Array.isArray(state.selectionOrder)) state.selectionOrder = [];
             if (typeof state.soundVolume !== 'number' || !Number.isFinite(state.soundVolume)) {
                 state.soundVolume = 1;
@@ -1752,6 +1797,7 @@
             lastDrawResults = state.lastDrawResults;
             lastDrawIsLastOne = Boolean(state.lastDrawIsLastOne);
             lastDrawParticipant = String(state.lastDrawParticipant || '');
+            currentBatchUids = [...state.currentBatchUids];
 
             if (!Array.isArray(state.tickets) || state.tickets.length === 0) {
                 generateTickets();
@@ -1766,6 +1812,183 @@
                 return CHIIKAWA_SVGS[icon](size);
             }
             return escapeHtml(icon);
+        }
+
+        // 테마별 KUJI 앱 아이콘 PNG 생성 (favicon / apple-touch-icon 동기화 전용, PWA 미포함)
+        function drawFivePointStar(ctx, cx, cy, outerR, innerR) {
+            ctx.beginPath();
+            for (let i = 0; i < 10; i++) {
+                const r = i % 2 === 0 ? outerR : innerR;
+                const a = (i * Math.PI) / 5 - Math.PI / 2;
+                if (i === 0) ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+                else ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+            }
+            ctx.closePath();
+        }
+
+        function buildKujiAppIconDataUrl(themeKey, size = 192) {
+            const validKey = KUJI_ICON_PALETTES[themeKey] ? themeKey : 'christmas';
+            const cacheKey = `${validKey}_${size}`;
+            if (kujiIconCache.has(cacheKey)) return kujiIconCache.get(cacheKey);
+
+            const pal = KUJI_ICON_PALETTES[validKey];
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const s = size / 192;
+
+            // 둥근 정사각형 배경
+            roundRectPath(ctx, 4 * s, 4 * s, 184 * s, 184 * s, 42 * s);
+            const bgGrad = ctx.createRadialGradient(54 * s, 38 * s, 10 * s, 96 * s, 96 * s, 130 * s);
+            bgGrad.addColorStop(0, pal.bg0);
+            bgGrad.addColorStop(1, pal.bg1);
+            ctx.fillStyle = bgGrad;
+            ctx.fill();
+
+            // 상단 유리 광택 하이라이트
+            ctx.save();
+            roundRectPath(ctx, 4 * s, 4 * s, 184 * s, 184 * s, 42 * s);
+            ctx.clip();
+            const gloss = ctx.createLinearGradient(0, 0, 0, 96 * s);
+            gloss.addColorStop(0, 'rgba(255,255,255,0.3)');
+            gloss.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = gloss;
+            ctx.fillRect(0, 0, size, 96 * s);
+
+            // 배경 장식 스파클
+            ctx.fillStyle = pal.accent;
+            ctx.globalAlpha = 0.85;
+            [[34, 42, 8], [156, 40, 10], [32, 146, 7], [160, 118, 6]].forEach(([x, y, r]) => {
+                drawFivePointStar(ctx, x * s, y * s, r * s, r * 0.42 * s);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 0.45;
+            [[54, 162, 3], [134, 28, 3], [166, 70, 2.5], [26, 98, 2.5]].forEach(([x, y, r]) => {
+                ctx.beginPath();
+                ctx.arc(x * s, y * s, r * s, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.restore();
+
+            // 외곽 테두리
+            roundRectPath(ctx, 6 * s, 6 * s, 180 * s, 180 * s, 40 * s);
+            ctx.strokeStyle = pal.border;
+            ctx.lineWidth = 4 * s;
+            ctx.stroke();
+
+            // 기울어진 KUJI 티켓
+            ctx.save();
+            ctx.translate(92 * s, 98 * s);
+            ctx.rotate(-0.18);
+
+            const tw = 128 * s;
+            const th = 78 * s;
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
+            ctx.shadowBlur = 14 * s;
+            ctx.shadowOffsetY = 8 * s;
+
+            roundRectPath(ctx, -tw / 2, -th / 2, tw, th, 10 * s);
+            const tGrad = ctx.createLinearGradient(0, -th / 2, 0, th / 2);
+            tGrad.addColorStop(0, '#fffdf5');
+            tGrad.addColorStop(1, '#f8e6be');
+            ctx.fillStyle = tGrad;
+            ctx.fill();
+
+            ctx.shadowColor = 'transparent';
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 2.6 * s;
+            ctx.stroke();
+
+            // 양쪽 펀치 홈
+            ctx.fillStyle = pal.notch;
+            ctx.beginPath();
+            ctx.arc(-tw / 2, 0, 9 * s, 0, Math.PI * 2);
+            ctx.arc(tw / 2, 0, 9 * s, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 점선 절취선
+            ctx.save();
+            ctx.setLineDash([4 * s, 4 * s]);
+            ctx.strokeStyle = 'rgba(180, 83, 9, 0.45)';
+            ctx.lineWidth = 2 * s;
+            ctx.beginPath();
+            ctx.moveTo(tw * 0.28, -th / 2 + 6 * s);
+            ctx.lineTo(tw * 0.28, th / 2 - 6 * s);
+            ctx.stroke();
+            ctx.restore();
+
+            // 티켓 중앙 골드 별 배지
+            ctx.save();
+            const starGrad = ctx.createRadialGradient(-2 * s, -th / 2 - 4 * s, 2 * s, 0, -th / 2, 18 * s);
+            starGrad.addColorStop(0, '#fffbeb');
+            starGrad.addColorStop(0.55, '#fbbf24');
+            starGrad.addColorStop(1, '#b45309');
+            ctx.fillStyle = starGrad;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2 * s;
+            drawFivePointStar(ctx, -6 * s, -th / 2 + 2 * s, 16 * s, 7 * s);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            // KUJI 메인 로고 텍스트
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const kGrad = ctx.createLinearGradient(0, -16 * s, 0, 14 * s);
+            kGrad.addColorStop(0, '#f59e0b');
+            kGrad.addColorStop(0.55, pal.text);
+            kGrad.addColorStop(1, '#78350f');
+            ctx.font = `900 ${Math.round(33 * s)}px "Outfit", "Noto Sans KR", sans-serif`;
+            ctx.fillStyle = 'rgba(255,255,255,0.75)';
+            ctx.fillText('KUJI', -8 * s, 2 * s);
+            ctx.fillStyle = kGrad;
+            ctx.fillText('KUJI', -8 * s, 0);
+
+            // 하단 LUCKY DRAW 리본
+            roundRectPath(ctx, -46 * s, 16 * s, 76 * s, 15 * s, 4 * s);
+            ctx.fillStyle = pal.ribbon;
+            ctx.fill();
+            ctx.fillStyle = '#fef08a';
+            ctx.font = `900 ${Math.round(8.8 * s)}px "Outfit", sans-serif`;
+            ctx.fillText('LUCKY DRAW', -8 * s, 24 * s);
+            ctx.restore();
+
+            // 우측 하단 작은 황금 선물 상자
+            ctx.save();
+            ctx.translate(142 * s, 142 * s);
+            ctx.fillStyle = '#fbbf24';
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 1.6 * s;
+            roundRectPath(ctx, -17 * s, -11 * s, 34 * s, 26 * s, 4 * s);
+            ctx.fill(); ctx.stroke();
+            roundRectPath(ctx, -20 * s, -17 * s, 40 * s, 9 * s, 3 * s);
+            ctx.fillStyle = '#fde047';
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(-3.5 * s, -17 * s, 7 * s, 32 * s);
+            ctx.fillRect(-17 * s, -2 * s, 34 * s, 5.5 * s);
+            ctx.restore();
+
+            const url = canvas.toDataURL('image/png');
+            kujiIconCache.set(cacheKey, url);
+            return url;
+        }
+
+        function syncKujiAppIcons(themeKey) {
+            try {
+                const validKey = KUJI_ICON_PALETTES[themeKey] ? themeKey : 'christmas';
+                const pal = KUJI_ICON_PALETTES[validKey];
+
+                const metaTheme = document.getElementById('metaThemeColor');
+                if (metaTheme) metaTheme.setAttribute('content', pal.meta);
+
+                const favicon = document.getElementById('appFavicon');
+                if (favicon) favicon.setAttribute('href', buildKujiAppIconDataUrl(validKey, 192));
+
+                const appleIcon = document.getElementById('appAppleTouchIcon');
+                if (appleIcon) appleIcon.setAttribute('href', buildKujiAppIconDataUrl(validKey, 180));
+            } catch (e) {}
         }
 
         function applyTheme(themeKey) {
@@ -1793,6 +2016,8 @@
                     iconRight.textContent = theme.rightIcon;
                 }
             }
+
+            syncKujiAppIcons(validKey);
 
             document.querySelectorAll('.theme-btn').forEach(btn => {
                 const active = btn.dataset.themeBtn === validKey;
@@ -1885,7 +2110,7 @@
         function playTone(freq, startOffset, duration, type = 'sine', gainPeak = 0.12) {
             const ctx = ensureAudioCtx();
             const dest = getAudioDestination(ctx);
-            if (!ctx || !dest) return;
+            if (!ctx || !dest) return null;
             try {
                 const now = ctx.currentTime + startOffset;
                 const osc = ctx.createOscillator();
@@ -1900,7 +2125,26 @@
                 gain.connect(dest);
                 osc.start(now);
                 osc.stop(now + duration + 0.02);
-            } catch (e) {}
+                return { osc, gain };
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function stopDrumRollSound() {
+            if (!activeDrumRollNodes.length) return;
+            const nodes = activeDrumRollNodes;
+            activeDrumRollNodes = [];
+            const now = audioCtx ? audioCtx.currentTime : 0;
+            nodes.forEach(({ osc, gain }) => {
+                try {
+                    if (gain && audioCtx) {
+                        gain.gain.cancelScheduledValues(now);
+                        gain.gain.setTargetAtTime(0.0001, now, 0.01);
+                    }
+                    osc.stop(now + 0.03);
+                } catch (e) {}
+            });
         }
 
         function syncSoundSuspenseControls() {
@@ -1969,6 +2213,7 @@
 
         function toggleSound() {
             state.soundEnabled = !state.soundEnabled;
+            if (!state.soundEnabled) stopDrumRollSound();
             if (state.soundEnabled && getNormalizedSoundVolume() <= 0) {
                 state.soundVolume = 1;
                 syncSoundSuspenseControls();
@@ -2055,11 +2300,19 @@
         }
 
         function playDrumRollSound(durationMs = 1800) {
+            stopDrumRollSound();
             const intervalSec = 0.075;
             const steps = Math.max(8, Math.floor((durationMs / 1000) / intervalSec));
             for (let i = 0; i < steps; i++) {
                 const progress = i / steps;
-                playTone(130 + progress * 90, i * intervalSec, 0.065, 'triangle', 0.045 + progress * 0.06);
+                const node = playTone(130 + progress * 90, i * intervalSec, 0.065, 'triangle', 0.045 + progress * 0.06);
+                if (node) {
+                    activeDrumRollNodes.push(node);
+                    node.osc.onended = () => {
+                        const idx = activeDrumRollNodes.indexOf(node);
+                        if (idx >= 0) activeDrumRollNodes.splice(idx, 1);
+                    };
+                }
             }
         }
 
@@ -2113,9 +2366,10 @@
             el.classList.remove('hidden');
         }
 
+        // 개봉 완료(스포일러 제외)된 티켓 기준으로만 품절 전광판 갱신
         function updateSoldOutBanner() {
             const allSoldOut = state.prizes
-                .filter(p => state.tickets.filter(t => !t.opened && t.rank === p.rank).length === 0)
+                .filter(p => state.tickets.filter(t => !isEffectivelyOpened(t) && t.rank === p.rank).length === 0)
                 .map(p => p.rank);
             showSoldOutBanner(allSoldOut);
         }
@@ -2169,6 +2423,13 @@
         // ============================================================
         // 3. 쿠폰 생성 및 셔플
         // ============================================================
+        function clearTransientDrawTracking() {
+            unrevealedBatchTicketIds.clear();
+            unrevealedBatchUids.clear();
+            pendingSoldOutRanks = [];
+            stopDrumRollSound();
+        }
+
         function generateTickets() {
             const pool = [];
             const sourcePrizes = Array.isArray(state.prizes) && state.prizes.length > 0 ? state.prizes : DEFAULT_PRIZES;
@@ -2202,6 +2463,7 @@
                 [pool[i], pool[j]] = [pool[j], pool[i]];
             }
             isSweeping = false;
+            clearTransientDrawTracking();
             state.selectionOrder = [];
             state.bonusChances = 0;
             state.lastOneOpened = false;
@@ -2238,20 +2500,29 @@
         }
 
         function resetAndShuffleAll() {
-            lastDrawResults = [];
-            lastDrawIsLastOne = false;
-            lastDrawParticipant = '';
-            currentBatchUids = [];
-            pendingJackpotText = '';
-            hideJackpotTicker();
-            state.currentParticipant = '';
-            generateTickets();
-            syncParticipantInputs();
-            playShuffleSound();
-            saveState();
-            renderAll();
-            closeSettingsModal();
-            showToast('🔄 전체 쿠폰을 초기화하고 새로 섞었습니다!');
+            openConfirmModal({
+                icon: '🔄',
+                title: '전체 초기화 및 새로 섞기',
+                message: '진행 중인 쿠지판을 모두 초기화하고\n랜덤으로 다시 섞을까요?\n(누적 히스토리는 유지됩니다.)',
+                confirmText: '초기화하고 섞기',
+                confirmTone: 'danger',
+                onConfirm: () => {
+                    lastDrawResults = [];
+                    lastDrawIsLastOne = false;
+                    lastDrawParticipant = '';
+                    currentBatchUids = [];
+                    pendingJackpotText = '';
+                    hideJackpotTicker();
+                    state.currentParticipant = '';
+                    generateTickets();
+                    syncParticipantInputs();
+                    playShuffleSound();
+                    saveState();
+                    renderAll();
+                    closeSettingsModal();
+                    showToast('🔄 전체 쿠폰을 초기화하고 새로 섞었습니다!');
+                }
+            });
         }
 
         function openRestartConfirmModal() {
@@ -2372,18 +2643,19 @@
 
             const histBadge = document.getElementById('historyCountBadge');
             if (histBadge) {
-                const histLen = state.drawHistory.length;
-                histBadge.textContent = histLen;
-                histBadge.classList.toggle('hidden', histLen === 0);
+                const visibleHistLen = state.drawHistory.filter(h => !unrevealedBatchUids.has(h.uid)).length;
+                histBadge.textContent = visibleHistLen;
+                histBadge.classList.toggle('hidden', visibleHistLen === 0);
             }
 
             const recentBtn = document.getElementById('recentResultBtn');
             if (recentBtn) recentBtn.disabled = lastDrawResults.length === 0;
 
+            const effectiveBonus = getEffectiveBonusChances();
             const bonusBanner = document.getElementById('bonusChanceBanner');
             const bonusText = document.getElementById('bonusChanceCountText');
-            if (state.bonusChances > 0 && stats.remaining > 0) {
-                bonusText.textContent = state.bonusChances;
+            if (effectiveBonus > 0 && stats.remaining > 0) {
+                bonusText.textContent = effectiveBonus;
                 bonusBanner.classList.remove('hidden');
             } else {
                 bonusBanner.classList.add('hidden');
@@ -2394,7 +2666,7 @@
                 completeBanner.classList.toggle('hidden', !stats.roundFinished);
             }
 
-            // 미니 현황 바: 실시간 상위권 확률 칩 + 각 등급 수량 칩
+            // 미니 현황 바: 실시간 상위권 확률 칩 + 각 등급 수량 칩 (개봉 완료 기준)
             const miniBar = document.getElementById('miniStatusBar');
             if (miniBar) {
                 const oddsChipClass = stats.remaining === 0
@@ -2409,7 +2681,7 @@
                     </span>
                 `;
                 const prizeChips = state.prizes.map(p => {
-                    const left = state.tickets.filter(t => !t.opened && t.rank === p.rank).length;
+                    const left = state.tickets.filter(t => !isEffectivelyOpened(t) && t.rank === p.rank).length;
                     const auraClass = (p.isTop && left > 0) ? 'top-prize-aura' : '';
                     const dimClass = left === 0 ? 'opacity-45 line-through' : '';
                     return `
@@ -2453,7 +2725,7 @@
             const showOrderBadges = order.length >= 2 || state.drawCount > 1;
             const orderMap = new Map(order.map((tid, idx) => [tid, idx + 1]));
             grid.innerHTML = state.tickets.map(t => {
-                if (t.opened) {
+                if (isEffectivelyOpened(t)) {
                     const isGrand = t.rank === 'A';
                     const openedClass = isGrand ? 'kuji-opened opened-top opened-grand' : (t.isTop ? 'kuji-opened opened-top' : 'kuji-opened');
                     const crownHtml = t.isTop ? `<span class="opened-crown-mark" aria-hidden="true">${isGrand ? '👑' : '★'}</span>` : '';
@@ -2483,7 +2755,7 @@
             const stats = calculateLiveStats();
             const strip = document.getElementById('liveOddsSummaryStrip');
             if (strip) {
-                const selectedCount = state.tickets.filter(t => t.selected && !t.opened).length;
+                const selectedCount = state.tickets.filter(t => t.selected && !isEffectivelyOpened(t)).length;
                 const pickRef = selectedCount > 0 ? selectedCount : Math.min(state.drawCount, stats.remaining);
                 const multiOdds = calcAtLeastOneTopOdds(stats.remaining, stats.topRemaining, pickRef);
                 strip.innerHTML = `
@@ -2508,7 +2780,7 @@
 
             const grid = document.getElementById('prizeStatusGrid');
             grid.innerHTML = state.prizes.map(p => {
-                const left = state.tickets.filter(t => !t.opened && t.rank === p.rank).length;
+                const left = state.tickets.filter(t => !isEffectivelyOpened(t) && t.rank === p.rank).length;
                 const singleOdds = stats.remaining > 0 ? ((left / stats.remaining) * 100).toFixed(1) : '0.0';
                 return `
                     <div class="bg-slate-950/65 border ${p.isTop && left > 0 ? 'border-amber-300/45' : 'border-white/10'} rounded-xl p-2.5 flex items-center gap-2.5 ${left === 0 ? 'opacity-50' : ''}">
@@ -2578,7 +2850,7 @@
 
         function updateSelectionUI() {
             const stats = calculateLiveStats();
-            const selectedCount = state.tickets.filter(t => t.selected && !t.opened).length;
+            const selectedCount = state.tickets.filter(t => t.selected && !isEffectivelyOpened(t)).length;
             const remainingCount = stats.remaining;
             const targetCount = Math.min(state.drawCount, remainingCount);
 
@@ -2731,6 +3003,7 @@
                 triggerVibrate([35, 90, 35, 90, 45, 80, 60]);
                 clearTimeout(suspenseTimer);
                 suspenseTimer = setTimeout(() => {
+                    stopDrumRollSound();
                     overlay.classList.add('hidden');
                     suspenseResolve = null;
                     resolve();
@@ -2739,6 +3012,7 @@
         }
 
         function skipSuspense() {
+            stopDrumRollSound();
             document.getElementById('suspenseOverlay').classList.add('hidden');
             clearTimeout(suspenseTimer);
             if (suspenseResolve) {
@@ -2812,6 +3086,10 @@
                 .filter(p => !prevSoldOut.has(p.rank) && state.tickets.filter(t => !t.opened && t.rank === p.rank).length === 0)
                 .map(p => p.rank);
 
+            // 실제로 팩을 찢기 전까지는 보드·전광판·남은 수량에 반영하지 않아 스포일러 방지
+            unrevealedBatchTicketIds = new Set(selected.map(t => t.id));
+            unrevealedBatchUids = new Set(currentBatchUids);
+
             saveState();
             renderAll();
             openResultModal();
@@ -2835,6 +3113,7 @@
                 showToast('아직 저장된 직전 당첨 결과가 없습니다.');
                 return;
             }
+            stopDrumRollSound();
             playClickSound();
             if (tearAbortController) {
                 tearAbortController.abort();
@@ -2887,6 +3166,16 @@
         function handleCardOpened(item, isLastCard, total) {
             const isGrandPrize = item.rank === 'A' || Boolean(item.isLastOneCard);
             openedCardIndices.add(currentResultIndex);
+
+            // 이 카드가 실제로 찢어진 순간에 보드/수량/전광판 반영 (스포일러 방지)
+            if (!item.isLastOneCard && item.id >= 0) {
+                unrevealedBatchTicketIds.delete(item.id);
+            }
+            const openedUid = currentBatchUids[currentResultIndex];
+            if (openedUid) {
+                unrevealedBatchUids.delete(openedUid);
+            }
+
             const allOpened = openedCardIndices.size >= total;
             playTearSound();
 
@@ -2897,9 +3186,22 @@
             } else if (remainingNow === 0 && !state.lastOneEnabled) {
                 state.roundCompleted = true;
             }
+
+            // 방금 개봉한 등급이 이 카드로 품절된 경우에만 전광판 & 토스트 노출
+            if (!item.isLastOneCard && pendingSoldOutRanks.includes(item.rank)) {
+                const effectiveLeft = state.tickets.filter(t => !isEffectivelyOpened(t) && t.rank === item.rank).length;
+                if (effectiveLeft === 0) {
+                    pendingSoldOutRanks = pendingSoldOutRanks.filter(r => r !== item.rank);
+                    showToast(`🚨 ${item.rank}상 품절!`, 2800);
+                }
+            }
+
             saveState();
             renderHeaderAndStatus();
+            renderTicketGrid();
+            renderPrizeStatusPanel();
             updateSelectionUI();
+            updateSoldOutBanner();
 
             if (isGrandPrize) {
                 triggerGrandFlash();
@@ -3365,6 +3667,9 @@
             window.addEventListener('touchmove', moveDrag, { passive: true, signal });
             window.addEventListener('mouseup', endDrag, { signal });
             window.addEventListener('touchend', endDrag, { signal });
+            window.addEventListener('touchcancel', endDrag, { signal });
+            window.addEventListener('pointercancel', endDrag, { signal });
+            window.addEventListener('blur', endDrag, { signal });
         }
 
         function openPackEl(packEl, onOpened) {
@@ -3399,6 +3704,7 @@
         }
 
         function closeResultModal() {
+            stopDrumRollSound();
             if (isReviewMode) {
                 if (tearAbortController) {
                     tearAbortController.abort();
@@ -3433,7 +3739,7 @@
                 tearAbortController.abort();
                 tearAbortController = null;
             }
-            pendingSoldOutRanks = [];
+            clearTransientDrawTracking();
             document.getElementById('resultModal').classList.add('hidden');
             document.getElementById('prevCardBtn')?.classList.add('hidden');
             state.currentParticipant = '';
@@ -3453,8 +3759,39 @@
         }
 
         // ============================================================
-        // 7. 누적 당첨 히스토리 모달 (수령 체크, 복사, CSV 저장)
+        // 7. 범용 인앱 확인 모달 & 누적 당첨 히스토리 모달
         // ============================================================
+        function openConfirmModal({ icon = '⚠️', title = '확인이 필요합니다', message = '', confirmText = '확인', confirmTone = 'danger', onConfirm = null }) {
+            confirmModalCallback = typeof onConfirm === 'function' ? onConfirm : null;
+            const iconEl = document.getElementById('appConfirmIcon');
+            const titleEl = document.getElementById('appConfirmTitle');
+            const msgEl = document.getElementById('appConfirmMessage');
+            const okBtn = document.getElementById('appConfirmOkBtn');
+            if (iconEl) iconEl.textContent = icon;
+            if (titleEl) titleEl.textContent = title;
+            if (msgEl) msgEl.textContent = message;
+            if (okBtn) {
+                okBtn.textContent = confirmText;
+                okBtn.className = confirmTone === 'amber'
+                    ? 'flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm shadow-lg transition active:scale-95'
+                    : 'flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm shadow-lg transition active:scale-95';
+            }
+            document.activeElement?.blur?.();
+            document.getElementById('appConfirmModal')?.classList.remove('hidden');
+            playClickSound();
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('appConfirmModal')?.classList.add('hidden');
+            confirmModalCallback = null;
+        }
+
+        function confirmAppModalAction() {
+            const cb = confirmModalCallback;
+            closeConfirmModal();
+            if (cb) cb();
+        }
+
         function openHistoryModal() {
             historyFilter = 'all';
             document.getElementById('historySearchInput').value = '';
@@ -3621,14 +3958,23 @@
                 return;
             }
             const doClear = () => {
-                if (confirm('누적 당첨 히스토리를 모두 비울까요? (현재 보드판 진행 상태는 유지됩니다.)')) {
-                    state.drawHistory = [];
-                    currentBatchUids = [];
-                    saveState();
-                    renderHeaderAndStatus();
-                    renderHistoryList();
-                    showToast('🗑️ 당첨 히스토리가 비워졌습니다.');
-                }
+                openConfirmModal({
+                    icon: '🗑️',
+                    title: '당첨 히스토리 비우기',
+                    message: `누적된 당첨 히스토리 ${state.drawHistory.length}건을\n모두 삭제할까요?\n(현재 보드판 진행 상태는 유지됩니다.)`,
+                    confirmText: '모두 비우기',
+                    confirmTone: 'danger',
+                    onConfirm: () => {
+                        state.drawHistory = [];
+                        currentBatchUids = [];
+                        state.currentBatchUids = [];
+                        unrevealedBatchUids.clear();
+                        saveState();
+                        renderHeaderAndStatus();
+                        renderHistoryList();
+                        showToast('🗑️ 당첨 히스토리가 비워졌습니다.');
+                    }
+                });
             };
             if (state.pinEnabled) {
                 openPinModal(doClear);
@@ -3657,7 +4003,6 @@
         function drawThemeEmblem(ctx, themeKey, cx, cy, size, accentColor) {
             ctx.save();
             ctx.translate(cx, cy);
-            // 엠블럼 배경 은은한 포일 후광 & 미세 링
             const halo = ctx.createRadialGradient(0, 0, size * 0.1, 0, 0, size * 1.12);
             halo.addColorStop(0, `${accentColor}4d`);
             halo.addColorStop(0.65, `${accentColor}16`);
@@ -3828,7 +4173,6 @@
             ctx.fillRect(0, 0, width, height);
             ctx.restore();
 
-            // 인쇄 포토카드 느낌의 미세 종이 그레인 질감 오버레이
             try {
                 const grainPattern = ctx.createPattern(getPaperGrainCanvas(), 'repeat');
                 if (grainPattern) {
@@ -3867,7 +4211,6 @@
             ctx.lineWidth = 1.5;
             ctx.stroke();
 
-            // 내측 미세 포일 스티치 테두리
             ctx.save();
             ctx.setLineDash([7, 6]);
             roundRectPath(ctx, 41, 41, width - 82, height - 82, 18);
@@ -3973,7 +4316,6 @@
                 ctx.fill();
                 ctx.restore();
 
-                // 등급별 리본 테두리(좌측 세로 컬러 리본 + 사선 포일 광택 + 코너 리본 탭)
                 ctx.save();
                 roundRectPath(ctx, 68, y, width - 136, 86, 18);
                 ctx.clip();
@@ -4015,25 +4357,37 @@
                 ctx.textAlign = 'center';
                 ctx.fillText(item.rank, 117, y + 54);
 
+                const isGrandRank = item.rank === 'A';
+                const hasBonus = Boolean(item.hasBonus);
+                const nameMaxWidth = isGrandRank
+                    ? (hasBonus ? 430 : 560)
+                    : (hasBonus || item.isTop ? 490 : 620);
+
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
                 ctx.font = 'bold 14px "Noto Sans KR", sans-serif';
                 ctx.textAlign = 'left';
                 ctx.fillText(`NO.${item.id + 1}  •  ${item.rank}상${item.isTop ? '  ★ 상위권 당첨' : ''}`, 168, y + 34);
                 ctx.fillStyle = '#ffffff';
                 ctx.font = 'bold 26px "Noto Sans KR", sans-serif';
-                ctx.fillText(item.name, 168, y + 66, 510);
+                ctx.fillText(item.name, 168, y + 66, nameMaxWidth);
 
-                if (item.rank === 'A') {
-                    drawMedalBadge(ctx, width - 118, y + 34, 22, 'GRAND');
-                } else if (item.hasBonus) {
-                    roundRectPath(ctx, width - 220, y + 25, 130, 36, 18);
+                // A상 메달과 보너스 '한 번 더!' 배지 조건을 분리해 동시 당첨 시 모두 표시
+                if (isGrandRank) {
+                    drawMedalBadge(ctx, width - 114, y + 35, 21, 'GRAND');
+                }
+                if (hasBonus) {
+                    const pillX = isGrandRank ? width - 284 : width - 220;
+                    const pillW = isGrandRank ? 128 : 130;
+                    const pillY = isGrandRank ? y + 26 : y + 25;
+                    const pillH = isGrandRank ? 34 : 36;
+                    roundRectPath(ctx, pillX, pillY, pillW, pillH, pillH / 2);
                     ctx.fillStyle = '#facc15';
                     ctx.fill();
                     ctx.fillStyle = '#020617';
-                    ctx.font = 'bold 16px "Noto Sans KR", sans-serif';
+                    ctx.font = `bold ${isGrandRank ? 15 : 16}px "Noto Sans KR", sans-serif`;
                     ctx.textAlign = 'center';
-                    ctx.fillText('🎉 한 번 더!', width - 155, y + 49);
-                } else if (item.isTop) {
+                    ctx.fillText('🎉 한 번 더!', pillX + pillW / 2, pillY + Math.round(pillH * 0.67));
+                } else if (!isGrandRank && item.isTop) {
                     roundRectPath(ctx, width - 196, y + 25, 106, 36, 18);
                     ctx.fillStyle = 'rgba(253, 224, 71, 0.2)';
                     ctx.fill();
@@ -4073,11 +4427,18 @@
             return canvas;
         }
 
+        function buildResultImageFilename() {
+            const themeKey = THEMES[state.theme] ? state.theme : 'christmas';
+            const safeName = lastDrawParticipant
+                ? `_${lastDrawParticipant.replace(/[^a-zA-Z0-9가-힣_-]/g, '')}`
+                : '';
+            return `kuji_${themeKey}_result${safeName}_${Date.now()}.png`;
+        }
+
         function saveResultCardImage() {
             if (lastDrawResults.length === 0) return;
             const link = document.createElement('a');
-            const safeName = lastDrawParticipant ? `${lastDrawParticipant.replace(/[^a-zA-Z0-9가-힣_-]/g, '')}_` : '';
-            link.download = `kuji_result_${safeName}${Date.now()}.png`;
+            link.download = buildResultImageFilename();
             link.href = buildResultCardCanvas().toDataURL('image/png');
             link.click();
             showToast('📸 결과 카드 이미지가 저장되었습니다!');
@@ -4087,7 +4448,7 @@
             if (lastDrawResults.length === 0) return;
             buildResultCardCanvas().toBlob(async blob => {
                 if (!blob) return;
-                const file = new File([blob], 'christmas_kuji_result.png', { type: 'image/png' });
+                const file = new File([blob], buildResultImageFilename(), { type: 'image/png' });
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
                     try {
                         const prefix = lastDrawParticipant ? `[${lastDrawParticipant}] ` : '';
@@ -4119,7 +4480,7 @@
             );
             let y = 216;
             state.prizes.forEach(p => {
-                const left = state.tickets.filter(t => !t.opened && t.rank === p.rank).length;
+                const left = state.tickets.filter(t => !isEffectivelyOpened(t) && t.rank === p.rank).length;
                 roundRectPath(ctx, 64, y, width - 128, 50, 12);
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
                 ctx.fill();
@@ -4140,7 +4501,7 @@
                 y += 64;
             });
             const link = document.createElement('a');
-            link.download = `kuji_summary_${Date.now()}.png`;
+            link.download = `kuji_${THEMES[state.theme] ? state.theme : 'christmas'}_summary_${Date.now()}.png`;
             link.href = canvas.toDataURL('image/png');
             link.click();
             showToast('📸 전체 현황 카드 이미지가 저장되었습니다!');
@@ -4153,6 +4514,7 @@
             pinInputBuffer = '';
             pinSuccessCallback = typeof onSuccess === 'function' ? onSuccess : null;
             updatePinDots();
+            document.activeElement?.blur?.();
             document.getElementById('pinModal').classList.remove('hidden');
         }
         function requestOpenSettings() {
@@ -4195,6 +4557,7 @@
         }
         function pressPinBackspace() {
             if (pinInputBuffer.length > 0) {
+                playClickSound();
                 pinInputBuffer = pinInputBuffer.slice(0, -1);
                 updatePinDots();
             }
@@ -4419,7 +4782,23 @@
         }
         function saveSettingsAndReset() {
             const totalInput = Math.max(1, Math.min(200, Number(document.getElementById('settingTotalTickets').value) || 40));
-            const pinVal = document.getElementById('settingPinCode').value.replace(/\D/g, '').slice(0, 4);
+            const pinEnabled = document.getElementById('settingPinEnabled').checked;
+            const pinInputEl = document.getElementById('settingPinCode');
+            const pinRaw = (pinInputEl?.value || '').trim();
+            const pinDigits = pinRaw.replace(/\D/g, '').slice(0, 4);
+
+            // PIN 4자리 미만 입력 시 무통보 '1234' 변경 방지 및 명확한 경고
+            if (pinEnabled && pinDigits.length !== 4) {
+                showToast('⚠️ 관리자 잠금을 사용하려면 숫자 4자리 PIN 번호를 입력해주세요.', 3200);
+                pinInputEl?.focus();
+                return;
+            }
+            if (!pinEnabled && pinRaw.length > 0 && pinDigits.length !== 4) {
+                showToast('⚠️ PIN 번호는 비워두거나 숫자 4자리로 입력해주세요.', 3200);
+                pinInputEl?.focus();
+                return;
+            }
+
             const cleanedPrizes = tempPrizes
                 .filter(p => String(p.rank || '').trim() !== '')
                 .map(p => {
@@ -4441,9 +4820,8 @@
             state.prizes = cleanedPrizes;
             state.lastOneEnabled = document.getElementById('settingLastOneEnabled').checked;
             state.lastOneName = document.getElementById('settingLastOneName').value.trim() || '스페셜 선물';
-            state.pinEnabled = document.getElementById('settingPinEnabled').checked;
-            state.pinCode = pinVal.length === 4 ? pinVal : '1234';
-            // 0% 음소거 값이 100%로 덮어씌워지지 않도록 명시적 숫자 검증
+            state.pinEnabled = pinEnabled;
+            state.pinCode = pinDigits.length === 4 ? pinDigits : (state.pinCode || '1234');
             const rawVol = document.getElementById('settingSoundVolume')?.value;
             if (rawVol !== '' && rawVol != null && Number.isFinite(Number(rawVol))) {
                 state.soundVolume = Math.max(0, Math.min(1, Number(rawVol) / 100));
@@ -4481,7 +4859,7 @@
                 lastOneEnabled: document.getElementById('settingLastOneEnabled').checked,
                 lastOneName: document.getElementById('settingLastOneName').value.trim() || '스페셜 선물',
                 pinEnabled: document.getElementById('settingPinEnabled').checked,
-                pinCode: document.getElementById('settingPinCode').value.replace(/\D/g, '').slice(0, 4) || '1234',
+                pinCode: document.getElementById('settingPinCode').value.replace(/\D/g, '').slice(0, 4) || state.pinCode || '1234',
                 soundVolume: (rawVol !== '' && rawVol != null && Number.isFinite(Number(rawVol))) ? Math.max(0, Math.min(1, Number(rawVol) / 100)) : getNormalizedSoundVolume(),
                 fakeSuspenseRate: (rawFake !== '' && rawFake != null && Number.isFinite(Number(rawFake))) ? Math.max(0, Math.min(1, Number(rawFake))) : getNormalizedFakeSuspenseRate(),
                 suspenseDuration: document.getElementById('settingSuspenseDuration')?.value || state.suspenseDuration || 'normal'
@@ -4489,7 +4867,7 @@
             const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
             const a = document.createElement('a');
             a.href = url;
-            a.download = `christmas_kuji_settings_${Date.now()}.json`;
+            a.download = `kuji_${THEMES[state.theme] ? state.theme : 'christmas'}_settings_${Date.now()}.json`;
             a.click();
             URL.revokeObjectURL(url);
             showToast('💾 커스텀 설정 파일(.json)이 저장되었습니다!');
@@ -4768,14 +5146,46 @@
         }
 
         // ============================================================
-        // 11. 키보드 단축키 지원
+        // 11. 키보드 단축키 지원 (PIN 숫자키/백스페이스 & 인앱 확인 모달 포함)
         // ============================================================
         document.addEventListener('keydown', (e) => {
             const tag = (document.activeElement?.tagName || '').toUpperCase();
             const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
 
+            // PIN 모달 열려 있을 때 PC 키보드 숫자키 · Backspace · Delete · ESC 지원
+            const pinModal = document.getElementById('pinModal');
+            if (pinModal && !pinModal.classList.contains('hidden')) {
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closePinModal();
+                } else if (e.key >= '0' && e.key <= '9') {
+                    e.preventDefault();
+                    pressPinKey(e.key);
+                } else if (e.key === 'Backspace') {
+                    e.preventDefault();
+                    pressPinBackspace();
+                } else if (e.key === 'Delete') {
+                    e.preventDefault();
+                    pinInputBuffer = '';
+                    updatePinDots();
+                }
+                return;
+            }
+
+            // 범용 인앱 확인 모달 키보드 제어
+            const confirmModal = document.getElementById('appConfirmModal');
+            if (confirmModal && !confirmModal.classList.contains('hidden')) {
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closeConfirmModal();
+                } else if (e.key === 'Enter' && document.activeElement?.id !== 'appConfirmCancelBtn') {
+                    e.preventDefault();
+                    confirmAppModalAction();
+                }
+                return;
+            }
+
             if (e.key === 'Escape') {
-                if (!document.getElementById('pinModal').classList.contains('hidden')) { closePinModal(); return; }
                 if (!document.getElementById('restartConfirmModal').classList.contains('hidden')) { closeRestartConfirmModal(); return; }
                 if (!document.getElementById('adminMapModal').classList.contains('hidden')) { closeAdminMapModal(); return; }
                 if (!document.getElementById('historyModal').classList.contains('hidden')) { closeHistoryModal(); return; }
@@ -4787,8 +5197,7 @@
 
             if (isTyping) return;
 
-            const blockingModalOpen = !document.getElementById('pinModal').classList.contains('hidden')
-                || !document.getElementById('settingsModal').classList.contains('hidden')
+            const blockingModalOpen = !document.getElementById('settingsModal').classList.contains('hidden')
                 || !document.getElementById('adminMapModal').classList.contains('hidden')
                 || !document.getElementById('historyModal').classList.contains('hidden')
                 || !document.getElementById('restartConfirmModal').classList.contains('hidden');
